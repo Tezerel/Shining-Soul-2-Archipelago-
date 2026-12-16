@@ -16,6 +16,15 @@ Shining Soul 2:
   # minimal = only what you need to beat the game is guaranteed.
   accessibility: full
 
+  # --- Goal ---
+  # chaos = beat Chaos, the whole game.
+  # wizari = beat the boss of Wizari's Palace, the third dungeon. Much shorter, with fewer checks.
+  goal: chaos
+
+  # --- Traps ---
+  # 0 to 100. How many percent of the filler items become traps. 10 to 30 is a good start.
+  trap_percentage: 0
+
   # --- Death Link ---
   # true = when you die, everyone else with Death Link on dies too, and the other way around.
   death_link: false

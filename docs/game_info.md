@@ -14,11 +14,15 @@ multiworld. In return, the things you normally get by progressing now come to yo
 - **Skills:** a **Skill** item raises one of your class's skills by 1. You don't get skill points. You start with one
   skill at level 1. [More about skills](#how-do-skills-work).
 
-The rest of the pool is food, healing items, gold and ores.
+The rest of the pool is food, healing items, gold and ores, and [traps](#what-do-the-traps-do) if you turn them on.
 
 ## What is the goal?
 
 Beat Chaos in Normal mode, then watch the ending until it reaches Klantol castle.
+
+For a much shorter game, set **Goal** to Wizari: you win by beating the boss of Wizari's Palace, the third dungeon, and
+going back to Klantol. With Boss Shuffle on, that can be another boss. Only Klantol, Goblin Fort, Grandma Colita's Well,
+Giant's Graveyard and Wizari's Palace have checks then: 49 with the other options at their defaults.
 
 To get to Chaos, beat Chaos Castle and talk to the bartender in the Klantol tavern, between the two parts of the bar.
 
@@ -86,6 +90,23 @@ them.
 - Dungeons, levels and skills change right away.
 - Other items go into your bag. If it's full, they land at your feet.
 - The BizHawk Client window shows every item you send and receive.
+
+## What do the traps do?
+
+They're off by default. **Trap Percentage** sets how many of the filler items become traps:
+
+| Trap | What happens |
+|---|---|
+| Near Death | Your HP drops to 1. |
+| Exhaustion | Your SP drops to 0. |
+| Weakness | Your main skill is level 1 for a minute. If it's still level 1, you get Exhaustion instead. |
+| Poison | You lose about a third of your HP over 10 to 15 seconds. It doesn't kill you by itself. |
+| Darkness | Your attacks miss a lot for about 12 seconds. |
+| Freeze | You walk slowly for about 4 seconds. |
+| Stun | You can't move for about 2 seconds. |
+
+Traps only go off in dungeons, one at a time, with at least 20 seconds between them. The ones you get in Klantol wait
+for you.
 
 ## How does Death Link work?
 

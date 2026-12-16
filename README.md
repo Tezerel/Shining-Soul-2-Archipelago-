@@ -32,7 +32,7 @@ one.**
 - **Levels** come from Level Up items. If you'd rather earn them by fighting, turn on EXP Farm.
 - **Skills** come from items too. You start with one random main skill of your class at level 1.
   [How skills work](docs/game_info.md#how-do-skills-work)
-- **Goal:** beat Chaos in Normal mode.
+- **Goal:** beat Chaos in Normal mode, or for a short game, the boss of Wizari's Palace.
 
 ## Options
 
@@ -48,6 +48,8 @@ one.**
 | Zavi Card Quest, Klantol Times Quest, Collect All Monster Cards | Extra checks that need rare monster drops | Off |
 | Enemy Shuffle | Moves monsters around, within each dungeon or across the whole game | Off |
 | Boss Shuffle | Moves the bosses around. Chaos stays at the end | Off |
+| Goal | Chaos, or the much shorter Wizari | Chaos |
+| Trap Percentage | How many filler items become [traps](docs/game_info.md#what-do-the-traps-do) | 0 |
 | Death Link | When you die, everyone else with it on dies too, and the other way around | Off |
 
 Shuffled enemies and bosses are scaled to the place where they end up. The settings file explains every option,
