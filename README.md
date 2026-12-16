@@ -1,0 +1,72 @@
+# Shining Soul II for Archipelago
+
+A multiworld randomizer for **Shining Soul II** (Game Boy Advance, USA version), made for
+[Archipelago](https://archipelago.gg).
+
+Your dungeons, levels, skills and loot are shuffled into a shared pool with the other players' games. A chest in Goblin
+Fort might hold someone else's sword, and your key to Wizari's Palace might be in their world. You can also play it
+alone.
+
+> **Early test version.** Its parts were tested one by one in the real game, but nobody has played a whole seed from
+> start to finish yet. Expect bugs, and please [report them](#found-a-bug).
+
+## Get started
+
+1. Download the files from the [Releases page](https://github.com/Tezerel/Shining-Soul-2-Archipelago-/releases).
+2. Follow the **[setup guide](docs/setup_en.md)**.
+3. Read the **[game info page](docs/game_info.md)** to see what changes in the game and where the checks are.
+
+| File | What it is |
+|---|---|
+| `shining_soul_2_ap.apworld` | Adds the game to Archipelago. Everyone who plays this game needs it, and so does whoever generates the multiworld. |
+| `ss2_ap.zip` | Optional tracker pack for [PopTracker](https://github.com/black-sliver/PopTracker). |
+| `Shining Soul 2.yaml` | Example settings for a first game. |
+
+You also need your own copy of the USA version of Shining Soul II. **There is no ROM here, and we can't help you find
+one.**
+
+## How it plays
+
+- **Checks:** chests, bosses and Klantol's side quests, 191 in all with the default options.
+- **Dungeons** open with Location Unlock items. Only Goblin Fort is open from the start.
+- **Levels** come from Level Up items. If you'd rather earn them by fighting, turn on EXP Farm.
+- **Skills** come from items too. You start with one skill of your class at level 1.
+- **Goal:** beat Chaos in Normal mode.
+
+## Options
+
+| Option | What it does | Default |
+|---|---|---|
+| Starting Class / Class Randomization | Pick one of the 8 classes, or get a random one | Your pick |
+| EXP Farm | Fight for your levels, up to a limit that Level Up items raise | Off |
+| Include Boss Locations | Bosses count as checks | On |
+| Include Colosseum Locations | The 10 Royal Colosseum ranks count as checks | Off |
+| Zavi Card Quest, Klantol Times Quest, Collect All Monster Cards | Extra checks that need rare monster drops | Off |
+| Enemy Shuffle | Moves monsters around, within each dungeon or across the whole game | Off |
+| Boss Shuffle | Moves the bosses around. Chaos stays at the end | Off |
+
+Shuffled enemies and bosses are scaled to the place where they end up. The settings file explains every option,
+including a few that aren't listed here.
+
+## Tracker
+
+The PopTracker pack has a map of the world, and connects to Archipelago to show your items and which checks you can
+reach. It follows the checks that the shuffles move.
+
+## Found a bug?
+
+Look at the [known issues](docs/setup_en.md#known-issues) first. If it isn't there,
+[open an issue](https://github.com/Tezerel/Shining-Soul-2-Archipelago-/issues). The guide lists
+[what to send](docs/setup_en.md#report-a-problem). Never attach a ROM, patched or not.
+
+## Credits
+
+- Made by Tezerel.
+- [Archipelago](https://github.com/ArchipelagoMW/Archipelago), [BizHawk](https://github.com/TASEmulators/BizHawk) and
+  [PopTracker](https://github.com/black-sliver/PopTracker), which this runs on.
+- [RPGClassics' Shining Soul II shrine](https://tartarus.rpgclassics.com/ss2/), for its item codes, bestiary and
+  walkthrough.
+- Alex_Ngo's side quest guide on GameFAQs.
+
+This is a fan project. It isn't affiliated with or endorsed by Sega or the Archipelago team. Shining Soul II belongs to
+its owners.
