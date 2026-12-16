@@ -1,0 +1,51 @@
+# Settings for Shining Soul 2, with every option and its default.
+# Change the name and the class, then put this file in Archipelago's "Players" folder.
+# For a first game, leave the rest as it is.
+name: Player1
+description: Shining Soul 2 test
+game: Shining Soul 2
+
+Shining Soul 2:
+  # --- Class ---
+  # warrior, sorceress, archer, dragonute, priestess, brawler, dark_wizard or ninja.
+  # Pick the same class in the game.
+  starting_class: warrior
+
+  # true = you get a random class, whatever you pick in the game.
+  class_randomization: false
+
+  # --- Skills ---
+  # Skills always come from items. You start with one of your class's main skills at
+  # level 1, picked at random. These two options decide which skills it can be.
+
+  # true = it can be a spell. false = only a weapon skill.
+  spell_primary_allowed: true
+
+  # true = it can be any of your class's damaging spells, also the weaker ones.
+  expanded_core_spells: false
+
+  # These two skills are broken in the original game, so they're left out.
+  # true = put the skill in the item pool anyway.
+  warrior_counter_in_pool: false
+  brawler_evade_in_pool: false
+
+  # --- Levels ---
+  # false = Level Up items give you the levels right away.
+  # true = earn levels by fighting, up to a limit that Level Up items raise.
+  exp_farm: false
+
+  # --- Checks ---
+  include_boss_locations: true
+  include_colosseum_locations: false   # the Royal Colosseum's 10 ranks
+
+  # These need rare monster drops.
+  zavi_card_quest: false               # 5 card trades in the tavern
+  klantol_times_quest: false           # 4 trades
+  collect_all_monster_cards: false     # a huge grind
+
+  # --- Enemies and bosses ---
+  # The two shuffles need a patched ROM. The setup guide explains how to open the patch file.
+  enemy_shuffle: 'off'                 # 'off', within_dungeon or global
+  enemy_scaling: true                  # fit moved monsters to the place they end up in
+  boss_shuffle: false
+  boss_scaling: true                   # the same for bosses

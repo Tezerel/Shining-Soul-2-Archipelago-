@@ -20,7 +20,7 @@ alone.
 |---|---|
 | `shining_soul_2_ap.apworld` | Adds the game to Archipelago. Everyone who plays this game needs it, and so does whoever generates the multiworld. |
 | `ss2_ap.zip` | Optional tracker pack for [PopTracker](https://github.com/black-sliver/PopTracker). |
-| `Shining Soul 2.yaml` | Example settings for a first game. |
+| [`Shining Soul 2.yaml`](Shining%20Soul%202.yaml) | The settings file, with every option explained. |
 
 You also need your own copy of the USA version of Shining Soul II. **There is no ROM here, and we can't help you find
 one.**
@@ -38,6 +38,7 @@ one.**
 | Option | What it does | Default |
 |---|---|---|
 | Starting Class / Class Randomization | Pick one of the 8 classes, or get a random one | Your pick |
+| Spell Primary Allowed, Expanded Core Spells | Which skills your random starting skill can be | Any main skill |
 | EXP Farm | Fight for your levels, up to a limit that Level Up items raise | Off |
 | Include Boss Locations | Bosses count as checks | On |
 | Include Colosseum Locations | The 10 Royal Colosseum ranks count as checks | Off |
