@@ -1,4 +1,4 @@
-# Settings for Shining Soul 2, with every option and its default.
+# Settings for Shining Soul 2, with every option of this game and its default.
 # Change the name and the class, then put this file in Archipelago's "Players" folder.
 # For a first game, leave the rest as it is.
 name: Player1
@@ -6,6 +6,16 @@ description: Shining Soul 2 test
 game: Shining Soul 2
 
 Shining Soul 2:
+  # --- Standard Archipelago options ---
+  # Every game has these two.
+
+  # 0 to 99. Higher = important items come earlier, so you get stuck less often. 0 = off.
+  progression_balancing: 50
+
+  # full = every check can be reached.
+  # minimal = only what you need to beat the game is guaranteed.
+  accessibility: full
+
   # --- Class ---
   # warrior, sorceress, archer, dragonute, priestess, brawler, dark_wizard or ninja.
   # Pick the same class in the game.
