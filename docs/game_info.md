@@ -12,7 +12,7 @@ multiworld. In return, the things you normally get by progressing now come to yo
   Farm option on, the items raise your level limit instead, and you earn the levels by fighting. Either way, you still
   choose where your stat points go.
 - **Skills:** a **Skill** item raises one of your class's skills by 1. You don't get skill points. You start with one
-  skill at level 1.
+  skill at level 1. [More about skills](#how-do-skills-work).
 
 The rest of the pool is food, healing items, gold and ores.
 
@@ -51,6 +51,34 @@ You can turn on more checks:
 - Collecting every monster card.
 
 Chests that need more than one player, or one particular weapon, aren't checks.
+
+## How do skills work?
+
+Skills are always randomized. You start with one skill at level 1: your **main skill**, picked at random for each game.
+The other skills stay at 0 until you find them. A game has 21 skill items for your class. Found all together, they
+bring your main skill to level 4 or 5, and the others to between 2 and 4.
+
+Your main skill matters most, because the harder dungeons expect it to be at a certain level
+(see [below](#when-should-i-go-where)). Two options decide which skills it can be:
+
+- **Spell Primary Allowed** (on by default): it can be a spell. Turn it off to always start with a weapon skill.
+- **Expanded Core Spells** (off by default): it can also be one of the spells that are weaker or harder to play with.
+  It only works with Spell Primary Allowed on.
+
+| Class | Weapon skills | Spells | Added by Expanded Core Spells |
+|---|---|---|---|
+| Warrior | Sword, Spear, Axe | | |
+| Sorceress | Rod | Blaze, Blast | Freeze, Spark, Inferno |
+| Archer | Bow, Spear | Summon | |
+| Dragonute | Axe, Flail | | |
+| Priestess | Rod, Flail | | Shining Aura |
+| Brawler | Claws, Knife | | |
+| Dark Wizard | Rod | Demon Breath, Dagger Dance | Venom, Darkness, Morph, Drain |
+| Ninja | Sword, Knife | Debris | Shadow |
+
+The Warrior's **Counter** and the Brawler's **Evade** don't work properly in the original game, so they aren't in the
+item pool. **Warrior Counter Skill In Pool** and **Brawler Evade Skill In Pool** put them in anyway. That doesn't repair
+them.
 
 ## What happens when I get an item?
 

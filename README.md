@@ -30,7 +30,8 @@ one.**
 - **Checks:** chests, bosses and Klantol's side quests, 191 in all with the default options.
 - **Dungeons** open with Location Unlock items. Only Goblin Fort is open from the start.
 - **Levels** come from Level Up items. If you'd rather earn them by fighting, turn on EXP Farm.
-- **Skills** come from items too. You start with one skill of your class at level 1.
+- **Skills** come from items too. You start with one random main skill of your class at level 1.
+  [How skills work](docs/game_info.md#how-do-skills-work)
 - **Goal:** beat Chaos in Normal mode.
 
 ## Options
@@ -38,7 +39,9 @@ one.**
 | Option | What it does | Default |
 |---|---|---|
 | Starting Class / Class Randomization | Pick one of the 8 classes, or get a random one | Your pick |
-| Spell Primary Allowed, Expanded Core Spells | Which skills your random starting skill can be | Any main skill |
+| Spell Primary Allowed | Your random starting skill can be a spell, not only a weapon skill | On |
+| Expanded Core Spells | It can also be one of the weaker spells | Off |
+| Warrior Counter / Brawler Evade Skill In Pool | Adds these two skills, which don't work properly in the original game | Off |
 | EXP Farm | Fight for your levels, up to a limit that Level Up items raise | Off |
 | Include Boss Locations | Bosses count as checks | On |
 | Include Colosseum Locations | The 10 Royal Colosseum ranks count as checks | Off |

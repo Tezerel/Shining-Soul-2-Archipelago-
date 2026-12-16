@@ -24,8 +24,13 @@ This is an early test version. Expect rough edges, and please report them (see t
 2. Copy `Shining Soul 2.yaml` into Archipelago's `Players` folder.
 3. Open the copy in a text editor, change `name`, and choose your options. Each one is explained in the file.
 
-For a first test, keep the default options and only choose `starting_class`. The `Shining Soul 2.yaml` on our Releases
-page is a short example you can use instead.
+For a first test, keep the default options and only choose `starting_class`. You can also use our
+[`Shining Soul 2.yaml`](https://github.com/Tezerel/Shining-Soul-2-Archipelago-/blob/main/Shining%20Soul%202.yaml),
+which lists every option with a short explanation.
+
+Your starting skill is random. The game info page explains
+[how skills work](https://github.com/Tezerel/Shining-Soul-2-Archipelago-/blob/main/docs/game_info.md#how-do-skills-work)
+and which options change it.
 
 ## Make and host a game
 
