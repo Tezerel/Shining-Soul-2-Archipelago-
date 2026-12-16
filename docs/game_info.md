@@ -56,7 +56,8 @@ Chests that need more than one player, or one particular weapon, aren't checks.
 
 Skills are always randomized. You start with one skill at level 1: your **main skill**, picked at random for each game.
 The other skills stay at 0 until you find them. A game has 21 skill items for your class. Found all together, they
-bring your main skill to level 4 or 5, and the others to between 2 and 4.
+bring your main skill to level 4 or 5, and the others to between 2 and 4. Which skills can go highest is random, so it's
+different in every game. The spoiler log shows where each item is.
 
 Your main skill matters most, because the harder dungeons expect it to be at a certain level
 (see [below](#when-should-i-go-where)). Two options decide which skills it can be:
