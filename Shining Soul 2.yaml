@@ -16,6 +16,10 @@ Shining Soul 2:
   # minimal = only what you need to beat the game is guaranteed.
   accessibility: full
 
+  # --- Death Link ---
+  # true = when you die, everyone else with Death Link on dies too, and the other way around.
+  death_link: false
+
   # --- Class ---
   # warrior, sorceress, archer, dragonute, priestess, brawler, dark_wizard or ninja.
   # Pick the same class in the game.

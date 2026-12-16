@@ -48,6 +48,7 @@ one.**
 | Zavi Card Quest, Klantol Times Quest, Collect All Monster Cards | Extra checks that need rare monster drops | Off |
 | Enemy Shuffle | Moves monsters around, within each dungeon or across the whole game | Off |
 | Boss Shuffle | Moves the bosses around. Chaos stays at the end | Off |
+| Death Link | When you die, everyone else with it on dies too, and the other way around | Off |
 
 Shuffled enemies and bosses are scaled to the place where they end up. The settings file explains every option,
 including a few that aren't listed here.

@@ -87,6 +87,16 @@ them.
 - Other items go into your bag. If it's full, they land at your feet.
 - The BizHawk Client window shows every item you send and receive.
 
+## How does Death Link work?
+
+It's off by default. With **Death Link** on, your death also kills everyone else who has it on, and theirs kills you:
+you wake up in Klantol, as after any other death.
+
+- In Klantol and on the world map you're safe.
+- Some rooms don't let you die, for example a boss room after the fight. The death then waits for the next room where
+  you can.
+- Losing in the Royal Colosseum counts as a death.
+
 ## When should I go where?
 
 An unlocked dungeon can still be too hard. The randomizer only expects you to go there once you have the main skill you
