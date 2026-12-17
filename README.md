@@ -32,7 +32,9 @@ one.**
 - **Levels** come from Level Up items. If you'd rather earn them by fighting, turn on EXP Farm.
 - **Skills** come from items too. You start with one random main skill of your class at level 1.
   [How skills work](docs/game_info.md#how-do-skills-work)
-- **Goal:** beat Chaos in Normal mode, or for a short game, the boss of Wizari's Palace.
+- **Goal:** beat Chaos in Normal mode. For a short game, beat the boss of Wizari's Palace instead. For a long one,
+  beat Chaos and then the whole game again in Advanced mode, with its own checks.
+  [More about the goals](docs/game_info.md#what-is-the-goal)
 
 ## Options
 
@@ -48,7 +50,7 @@ one.**
 | Zavi Card Quest, Klantol Times Quest, Collect All Monster Cards | Extra checks that need rare monster drops | Off |
 | Enemy Shuffle | Moves monsters around, within each dungeon or across the whole game | Off |
 | Boss Shuffle | Moves the bosses around. Chaos stays at the end | Off |
-| Goal | Chaos, or the much shorter Wizari | Chaos |
+| Goal | Chaos, the much shorter Wizari, or Advanced Chaos (Normal, then Advanced mode) | Chaos |
 | Trap Percentage | How many filler items become [traps](docs/game_info.md#what-do-the-traps-do) | 0 |
 | Death Link | When you die, everyone else with it on dies too, and the other way around | Off |
 | On-Screen Messages | Shows what you find and receive on the game screen | On |
@@ -59,7 +61,7 @@ including a few that aren't listed here.
 ## Tracker
 
 The PopTracker pack has a map of the world, and connects to Archipelago to show your items and which checks you can
-reach. It follows the checks that the shuffles move.
+reach. It follows the checks that the shuffles move. Advanced mode has a map tab of its own.
 
 ## Found a bug?
 

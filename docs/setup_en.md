@@ -74,7 +74,8 @@ Which way depends on your options.
 - **Keep the client open while you play.** If the server connection drops, keep playing: the client remembers your
   checks and sends them when it's back. Chests you open while the client itself is closed don't count, but every chest
   is closed again on your next visit to the dungeon, so you can go back for them.
-- **Play in Normal mode.** Advanced mode isn't part of the randomizer.
+- **Play in Normal mode.** Only with the Advanced Chaos goal do you go on in Advanced mode, after beating Chaos in
+  Normal: load your save and pick Advanced. With the other goals the client leaves Advanced mode alone.
 - **Don't close the game during the ending.** The goal is sent when the ending reaches Klantol castle, a few minutes
   after Chaos falls.
 
@@ -97,7 +98,10 @@ you from going in sooner once it's unlocked.
 | Chaos Castle | 35 | 4 |
 | Chaos (final boss) | 35 | 4 |
 
-The highest level you can reach is 51, or 18 with the short Wizari goal. The side dungeons are on the
+With the Advanced Chaos goal, Advanced mode asks for the same again, with more: level 51 and main skill 4 for its
+first dungeons, then 64 and 5, 74 and 6, and 84 and 7 for its Chaos.
+
+The highest level you can reach is 51, 18 with the short Wizari goal, or 100 with the Advanced Chaos goal. The side dungeons are on the
 [game info page](https://github.com/Tezerel/Shining-Soul-2-Archipelago-/blob/main/docs/game_info.md#when-should-i-go-where).
 
 ## Tracker (optional)

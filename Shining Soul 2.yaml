@@ -19,6 +19,8 @@ Shining Soul 2:
   # --- Goal ---
   # chaos = beat Chaos, the whole game.
   # wizari = beat the boss of Wizari's Palace, the third dungeon. Much shorter, with fewer checks.
+  # advanced_chaos = beat Chaos, then play the whole game again in Advanced mode and beat Chaos there.
+  #   About twice as long, with twice the checks.
   goal: chaos
 
   # --- Traps ---

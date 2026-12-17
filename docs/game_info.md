@@ -24,6 +24,14 @@ For a much shorter game, set **Goal** to Wizari: you win by beating the boss of 
 going back to Klantol. With Boss Shuffle on, that can be another boss. Only Klantol, Goblin Fort, Grandma Colita's Well,
 Giant's Graveyard and Wizari's Palace have checks then: 50 with the other options at their defaults.
 
+For a much longer game, set **Goal** to Advanced Chaos. Once you have beaten Chaos in Normal mode, load your save and
+pick Advanced at the title screen: the whole game starts again with much stronger monsters, and you win by beating
+Chaos there. Advanced mode has checks of its own, named "Advanced: ..." (every chest, boss, quest and Colosseum rank
+again), and its own items: Advanced Location Unlocks and an Advanced Colosseum Rank Unlock. Normal unlocks don't open
+anything in Advanced, or the other way round. Your character, level and skills are the same in both modes, and you
+can still go back to Normal mode for checks you missed there. The pool also has more Level Ups (up to level 100) and
+skill levels (your main skill up to 7). In the tracker, Advanced mode has a map tab of its own.
+
 To get to Chaos, beat Chaos Castle and talk to the bartender in the Klantol tavern, between the two parts of the bar.
 
 ## Where do I start?
@@ -136,6 +144,15 @@ started with, and your character, at these levels:
 | Hottazhek Volcano, Chaos Castle, Underground Labyrinth, Forgotten Dungeon, Ancient Ruins of Heroes | 4 | 35 |
 
 It also expects you to finish the main dungeons of the earlier rows first. You're free to try sooner.
+
+With the Advanced Chaos goal, Advanced mode has the same rows, once Chaos in Normal mode is beaten:
+
+| Advanced dungeons | Main skill | Level |
+|---|---|---|
+| Goblin Fort, Giant's Graveyard, Wizari's Palace, Grandma Colita's Well | 4 | 51 |
+| Fairy Spring, Robert's Pirate Ship, Driazhek Desert, Ipa's Palace Shop, Unknown Derelict | 5 | 64 |
+| Koldazhek Cave, Demons' Tower, Beast Mountain, Mushroom Forest | 6 | 74 |
+| Hottazhek Volcano, Chaos Castle, Underground Labyrinth, Forgotten Dungeon, Ancient Ruins of Heroes | 7 | 84 |
 
 ## Can enemies and bosses be shuffled?
 
