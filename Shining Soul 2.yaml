@@ -29,12 +29,16 @@ Shining Soul 2:
   # true = when you die, everyone else with Death Link on dies too, and the other way around.
   death_link: false
 
+  # --- Messages ---
+  # true = the game screen shows what you find and receive.
+  on_screen_messages: true
+
   # --- Class ---
   # warrior, sorceress, archer, dragonute, priestess, brawler, dark_wizard or ninja.
-  # Pick the same class in the game.
+  # You get this class in the game, whatever character you pick there.
   starting_class: warrior
 
-  # true = you get a random class, whatever you pick in the game.
+  # true = you get a random class instead.
   class_randomization: false
 
   # --- Skills ---

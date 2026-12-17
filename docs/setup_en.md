@@ -69,8 +69,8 @@ Which way depends on your options.
 - **Use a new save. Never connect with a save you want to keep:** the client changes your level, skills and open
   areas to match the multiworld. Without a patch, BizHawk uses your normal Shining Soul II save, so first make a copy
   of your files in BizHawk's `GBA/SaveRAM` folder.
-- **Pick the class from your settings file.** With Class Randomization on, pick any character: the game gives you
-  the rolled class.
+- **Your class comes from the seed.** Pick any character in the game: you get the class from your settings file, or the
+  rolled one with Class Randomization on. Only the suggested name is that of the character you picked.
 - **Keep the client open while you play.** If the server connection drops, keep playing: the client remembers your
   checks and sends them when it's back. Chests you open while the client itself is closed don't count, but every chest
   is closed again on your next visit to the dungeon, so you can go back for them.
@@ -88,6 +88,8 @@ Items, checks and what you can reach now update by themselves.
 
 ## Known issues
 
+- Some rooms have more than one layout, so a chest can stand in another place on your next visit. The number and kind of
+  chests don't change, and neither do the checks. A map from a website may show another layout.
 - Winning a Colosseum rank counts once you walk out of the arena at the bottom, not when the last monster falls.
 - The Colosseum's rank 8 reward can be the Dungeon Map, which opens the Forgotten Dungeon before you have its unlock
   item.

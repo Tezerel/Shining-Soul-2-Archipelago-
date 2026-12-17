@@ -27,7 +27,7 @@ one.**
 
 ## How it plays
 
-- **Checks:** chests, bosses and Klantol's side quests, 191 in all with the default options.
+- **Checks:** chests, bosses and Klantol's side quests, 192 in all with the default options.
 - **Dungeons** open with Location Unlock items. Only Goblin Fort is open from the start.
 - **Levels** come from Level Up items. If you'd rather earn them by fighting, turn on EXP Farm.
 - **Skills** come from items too. You start with one random main skill of your class at level 1.
@@ -51,6 +51,7 @@ one.**
 | Goal | Chaos, or the much shorter Wizari | Chaos |
 | Trap Percentage | How many filler items become [traps](docs/game_info.md#what-do-the-traps-do) | 0 |
 | Death Link | When you die, everyone else with it on dies too, and the other way around | Off |
+| On-Screen Messages | Shows what you find and receive on the game screen | On |
 
 Shuffled enemies and bosses are scaled to the place where they end up. The settings file explains every option,
 including a few that aren't listed here.

@@ -8,9 +8,9 @@ Chests, bosses and Klantol's side quests are **checks**: each one gives an item 
 multiworld. In return, the things you normally get by progressing now come to you as items:
 
 - **Dungeons:** a **Location Unlock** item opens each one. Beating a boss no longer opens the next dungeon.
-- **Levels:** **Level Up** items raise your level by 1, 2 or 3. By default, monsters don't level you up. With the EXP
-  Farm option on, the items raise your level limit instead, and you earn the levels by fighting. Either way, you still
-  choose where your stat points go.
+- **Levels:** **Level Up** items raise your level by 1, 2 or 3. You reach level 2 by yourself, from your first
+  kills. After that, monsters don't level you up by default. With the EXP Farm option on, the items raise your
+  level limit instead, and you earn the levels by fighting. Either way, you still choose where your stat points go.
 - **Skills:** a **Skill** item raises one of your class's skills by 1. You don't get skill points. You start with one
   skill at level 1. [More about skills](#how-do-skills-work).
 
@@ -22,7 +22,7 @@ Beat Chaos in Normal mode, then watch the ending until it reaches Klantol castle
 
 For a much shorter game, set **Goal** to Wizari: you win by beating the boss of Wizari's Palace, the third dungeon, and
 going back to Klantol. With Boss Shuffle on, that can be another boss. Only Klantol, Goblin Fort, Grandma Colita's Well,
-Giant's Graveyard and Wizari's Palace have checks then: 49 with the other options at their defaults.
+Giant's Graveyard and Wizari's Palace have checks then: 50 with the other options at their defaults.
 
 To get to Chaos, beat Chaos Castle and talk to the bartender in the Klantol tavern, between the two parts of the bar.
 
@@ -32,17 +32,21 @@ Play the opening battle, then walk up to reach Klantol. Goblin Fort is open from
 
 ## Where are the checks?
 
-There are 191 with the default options:
+There are 192 with the default options:
 
 | Checks | How many | Notes |
 |---|---|---|
-| Chests | 143 | Bronze, silver, gold and purple ones. Crates don't count. |
+| Chests | 142 | Bronze, silver, gold and purple ones. Crates don't count, nor does the purple one in Demons' Tower that needs three rare keys. |
 | Boss gold chests | 10 | The chest that appears after the final boss of each main dungeon. |
 | Bosses | 28 | Mid bosses and side areas too, and beating Captain Robert a second time. Ipa's Palace Shop has no boss: reaching Ipa counts. |
-| Side quests | 10 | See below. |
+| Side quests | 12 | See below. |
 
 The side quests are Wanby's Toy Ring, the Missing Red Shoe, Rescue Boken, Grandma Colita's Well, the Missing Umbrella,
-Ipa's Shop Quest, Rescue Grandson, Rescue Grandpa, Flowers for the Sick Girl and Snow for the Girl.
+Ipa's Shop Quest, Rescue Grandson, Rescue Grandpa, Flowers for the Sick Girl, Snow for the Girl, and rescuing
+Princess Camille twice.
+
+**Princess Camille** is first in the prison in Wizari's Palace, area 5. The Prison Key is in
+Goblin Fort, area 5, where Captain Gully is. If you missed it, go back: it's there on every visit until you've used it. Later she's in Koldazhek Cave, area 5, with the Yeti King.
 
 For **Wanby's Toy Ring**, wait in the castle courtyard for about five and a half minutes. The check counts when the ring
 drops.
@@ -89,7 +93,8 @@ them.
 
 - Dungeons, levels and skills change right away.
 - Other items go into your bag. If it's full, they land at your feet.
-- The BizHawk Client window shows every item you send and receive.
+- The game screen shows a line for what you find and receive, and when a dungeon unlocks. **On-Screen Messages** turns
+  that off. The BizHawk Client window shows it too.
 
 ## What do the traps do?
 
