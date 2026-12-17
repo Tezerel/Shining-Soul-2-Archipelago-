@@ -78,6 +78,28 @@ Which way depends on your options.
 - **Don't close the game during the ending.** The goal is sent when the ending reaches Klantol castle, a few minutes
   after Chaos falls.
 
+## What level should I be?
+
+The randomizer expects you to be at least this strong before it counts on you going to a main dungeon. Nothing stops
+you from going in sooner once it's unlocked.
+
+| Dungeon | Your level | Main skill |
+|---|---|---|
+| Goblin Fort | 1 | 1 |
+| Giant's Graveyard | 1 | 1 |
+| Wizari's Palace | 1 | 1 |
+| Fairy Spring | 15 | 2 |
+| Robert's Pirate Ship | 15 | 2 |
+| Driazhek Desert | 15 | 2 |
+| Koldazhek Cave | 25 | 3 |
+| Demons' Tower | 25 | 3 |
+| Hottazhek Volcano | 35 | 4 |
+| Chaos Castle | 35 | 4 |
+| Chaos (final boss) | 35 | 4 |
+
+The highest level you can reach is 51, or 18 with the short Wizari goal. The side dungeons are on the
+[game info page](https://github.com/Tezerel/Shining-Soul-2-Archipelago-/blob/main/docs/game_info.md#when-should-i-go-where).
+
 ## Tracker (optional)
 
 1. Put `ss2_ap.zip` in PopTracker's `packs` folder. Don't extract it.

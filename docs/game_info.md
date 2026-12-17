@@ -131,9 +131,9 @@ started with, and your character, at these levels:
 | Dungeons | Main skill | Level |
 |---|---|---|
 | Goblin Fort, Giant's Graveyard, Wizari's Palace, Grandma Colita's Well | 1 | 1 |
-| Fairy Spring, Robert's Pirate Ship, Driazhek Desert, Ipa's Palace Shop, Unknown Derelict | 2 | 14 |
-| Koldazhek Cave, Demons' Tower, Beast Mountain, Mushroom Forest | 3 | 24 |
-| Hottazhek Volcano, Chaos Castle, Underground Labyrinth, Forgotten Dungeon, Ancient Ruins of Heroes | 4 | 34 |
+| Fairy Spring, Robert's Pirate Ship, Driazhek Desert, Ipa's Palace Shop, Unknown Derelict | 2 | 15 |
+| Koldazhek Cave, Demons' Tower, Beast Mountain, Mushroom Forest | 3 | 25 |
+| Hottazhek Volcano, Chaos Castle, Underground Labyrinth, Forgotten Dungeon, Ancient Ruins of Heroes | 4 | 35 |
 
 It also expects you to finish the main dungeons of the earlier rows first. You're free to try sooner.
 
