@@ -48,7 +48,7 @@ one.**
 | Include Boss Locations | Bosses count as checks | On |
 | Include Colosseum Locations | The 10 Royal Colosseum ranks count as checks | Off |
 | Zavi Card Quest, Klantol Times Quest, Collect All Monster Cards | Extra checks that need rare monster drops | Off |
-| Enemy Shuffle | Moves monsters around, within each dungeon or across the whole game | Off |
+| Enemy Shuffle | Moves monsters around the whole game, gives every spot a random monster, or swaps each kind of monster for another | Off |
 | Boss Shuffle | Moves the bosses around. Chaos stays at the end | Off |
 | Goal | Chaos, the much shorter Wizari, or Advanced Chaos (Normal, then Advanced mode) | Chaos |
 | Trap Percentage | How many filler items become [traps](docs/game_info.md#what-do-the-traps-do) | 0 |

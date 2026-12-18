@@ -158,3 +158,16 @@ With the Advanced Chaos goal, Advanced mode has the same rows, once Chaos in Nor
 
 Yes, with Enemy Shuffle and Boss Shuffle. Both are off by default and need a patched ROM, which Archipelago makes from
 your own. By default, a moved monster or boss is scaled to the place where it ends up. Chaos always stays at the end.
+
+Enemy Shuffle has three modes, all across the whole game:
+
+- **Shuffle:** the game's own monsters are moved around. Each kind keeps its number of spots.
+- **Randomizer:** every spot gets a random monster.
+- **Group Randomizer:** each kind is swapped for another kind for the whole seed. For example, every Orc becomes a
+  Lightning Paste.
+
+With either randomizer, the Zavi Card Quest and Collect All Monster Cards are turned off.
+
+Large monsters (the dragons, the giants, the Titan and the Yeti King) only trade places with each other. The monsters
+you must beat to open a room's exit can be swapped too: the exit still opens once whatever stands in their place is
+beaten. Bosses and scripted fights stay as they are.
