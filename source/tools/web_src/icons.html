@@ -48,7 +48,7 @@ ol { padding-left: 22px; } li { margin-bottom: 8px; max-width: 68ch; }
 <div class="page">
   <h1>Game icons for the tracker</h1>
   <p class="lead">The Shining Soul II tracker pack comes with drawn icons, because the game's art can't be shared. This page
-    cuts the real ones out of your own ROM. Your ROM stays on your computer: nothing is uploaded.</p>
+    cuts the real ones out of your own ROM, and adds matching ones we drew for the 18 abilities without an icon in the game. Your ROM stays on your computer: nothing is uploaded.</p>
   <section>
     <h2>1. Your ROM</h2>
     <label class="pick" id="drop">Choose your Shining Soul II (USA) ROM, or drop it here. The original, not a patched one.
@@ -71,7 +71,8 @@ ol { padding-left: 22px; } li { margin-bottom: 8px; max-width: 68ch; }
 </div>
 <script>
 "use strict";
-const ICONS = __ICONS__;   // [file in the pack, label, [parts]]: a part = [ROM offset, palette offset, width, height, x, y]
+const ICONS = __ICONS__;   // [file in the pack, label, [parts]]: a part = [ROM offset, palette offset, width, height, x, y, size of the square if it's cut], or 16 rows of colour letters (our own)
+const COLOURS = __COLOURS__;
 const ROM_SIZE = 0x1000000, ROM_CRC = 0x4038E282;
 const $ = id => document.getElementById(id);
 const TABLE = new Uint32Array(256).map((_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ n >>> 1 : n >>> 1; return n; });
@@ -94,14 +95,21 @@ function paint(ctx, rom, [at, pal, w, h, dx, dy]) {
 }
 
 function draw(rom, parts) {
-  const size = Math.max(...parts.map(p => Math.max(p[2] + p[4], p[3] + p[5])));
+  const own = typeof parts[0] === "string", size = own ? 16 : Math.max(...parts.map(p => p[6] || Math.max(p[2] + p[4], p[3] + p[5])));
   const small = document.createElement("canvas"); small.width = small.height = size;
-  for (const p of parts) paint(small.getContext("2d"), rom, p);
+  if (own) parts.forEach((row, y) => [...row].forEach((c, x) => {
+    if (c !== ".") { const s = small.getContext("2d"); s.fillStyle = `rgb(${COLOURS[c]})`; s.fillRect(x, y, 1, 1); }
+  }));
+  else for (const p of parts) paint(small.getContext("2d"), rom, p);
   const out = document.createElement("canvas"); out.width = out.height = 64;
   const ctx = out.getContext("2d");
   ctx.fillStyle = "#2b3350"; ctx.beginPath(); ctx.roundRect(0, 0, 64, 64, 8); ctx.fill();
-  const big = size * Math.floor(64 / size), edge = (64 - big) / 2;
-  ctx.imageSmoothingEnabled = false; ctx.drawImage(small, edge, edge, big, big);
+  ctx.imageSmoothingEnabled = false;
+  if (size <= 32) { const big = size * Math.floor(64 / size), edge = (64 - big) / 2; ctx.drawImage(small, edge, edge, big, big); return out; }
+  // Doesn't fit a whole number of times: enlarge it a lot first, then shrink it, so all pixels come out equally wide.
+  const large = document.createElement("canvas"); large.width = large.height = size * 8;
+  const lc = large.getContext("2d"); lc.imageSmoothingEnabled = false; lc.drawImage(small, 0, 0, size * 8, size * 8);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.drawImage(large, 1, 1, 62, 62);
   return out;
 }
 
@@ -132,7 +140,7 @@ async function load(file) {
     const png = await new Promise(done => canvas.toBlob(done, "image/png"));
     files.push(["user-override/ss2_ap/" + path, new Uint8Array(await png.arrayBuffer())]);
   }
-  say(`Found all ${files.length} icons. Abilities without an icon in the game keep their drawn one.`);
+  say(`All ${files.length} icons are ready: 39 from the game and 18 we drew to match.`);
   $("download").disabled = false;
 }
 $("rom").addEventListener("change", e => load(e.target.files[0]));

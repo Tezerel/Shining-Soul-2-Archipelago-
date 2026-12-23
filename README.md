@@ -21,7 +21,7 @@ alone.
 |---|---|
 | `shining_soul_2_ap.apworld` | Adds the game to Archipelago. Everyone who plays this game needs it, and so does whoever generates the multiworld. |
 | `ss2_ap.zip` | Optional tracker pack for [PopTracker](https://github.com/black-sliver/PopTracker). |
-| `tracker_icons.html` | Optional: gives the tracker the game's own icons, cut from your own ROM. [How to use it](docs/setup_en.md#game-icons-in-the-tracker) |
+| `tracker_icons.html` | Optional: gives the tracker the game's own icons, cut from your own ROM, plus pixel icons we drew for the skills that have none. [How to use it](docs/setup_en.md#game-icons-in-the-tracker) |
 | `boss_tester.zip` | Optional [boss tester](docs/boss_tester.md): fight any boss at the randomizer's levels, without Archipelago. |
 | [`Shining Soul 2.yaml`](Shining%20Soul%202.yaml) | The settings file, with every option explained. |
 

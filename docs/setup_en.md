@@ -121,8 +121,8 @@ Items, checks and what you can reach now update by themselves.
 ### Game icons in the tracker
 
 The pack has drawn icons, because the game's art can't be shared. `tracker_icons.html` from the Releases page cuts the
-real ones out of your own ROM: 31 of the 49 skills and all 8 classes. Download it, open it in your browser and follow the
-steps on it. Nothing is uploaded.
+real ones out of your own ROM: 31 of the 49 skills and all 8 classes. For the other 18 skills it adds icons we drew in the
+same style. Download it, open it in your browser and follow the steps on it. Nothing is uploaded.
 
 ## Known issues
 
