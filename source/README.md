@@ -25,6 +25,7 @@ The other scripts read your own USA ROM, which isn't here. Put it at
 | `tools/build_poptracker.py` | The tracker pack. It runs in Archipelago's Python environment and doesn't need the ROM. |
 | `tools/build_room_data.py` | `data/rooms.py` |
 | `tools/build_icon_page.py` | `web/icons.html`, released as `tracker_icons.html`. Build the tracker pack first; it doesn't need the ROM. |
+| `tools/build_yaml_page.py` | The settings page, `docs/index.html`. Run it from an Archipelago source folder that has this world in `worlds`. |
 | `tools/build_boss_tester.py` | `boss_tester/boss_tester_data.lua`. Run it from an Archipelago source folder that has this world in `worlds`. |
 
 ## Code from others

@@ -10,6 +10,7 @@ import logging
 import typing
 
 from BaseClasses import Region, Entrance, Location, Item, ItemClassification as APItemClassification, Tutorial
+from Options import OptionError
 from worlds.AutoWorld import World, WebWorld
 
 from . import client  # noqa: F401 -- registers ShiningSoul2Client; see client.py's own docstring for its (large) TODO list
@@ -65,8 +66,8 @@ class ShiningSoul2Web(WebWorld):
 # 2026-10-12: 64/64 seeds OK with both on, 0/16 for every combo with either
 # off -- chests hold each sphere's own Level Ups/skills, the Klantol quests
 # hold the early Location Unlocks). The include_quest_locations /
-# include_chest_locations options were removed; bosses and colosseum stay
-# optional.
+# include_chest_locations options were removed. Boss locations are always on too since 0.1.12 (user); the
+# colosseum stays optional.
 
 
 class ShiningSoul2World(World):
@@ -113,19 +114,21 @@ class ShiningSoul2World(World):
         else:
             self.chosen_class = CLASS_NAMES_BY_ID[self.options.starting_class.value]
 
-        # Primary skill selection: chosen once at generation time from the
-        # eligible core-skill candidates for the class, respecting the
-        # spell_primary_allowed / expanded_core_spells options.
-        candidates = core_skill_candidates(
-            self.chosen_class,
-            spell_primary_allowed=bool(self.options.spell_primary_allowed),
-            expanded_core_spells=bool(self.options.expanded_core_spells),
-        )
-        if not candidates:
-            raise ValueError(
-                f"No eligible primary-skill candidates for {self.chosen_class} "
-                f"with current option settings")
-        self.primary_skill_name = self.random.choice(candidates).name
+        # Main skill: the one the player set, or a random one of the class's.
+        extended = bool(self.options.expanded_core_spells)
+        candidates = [skill.name for skill in core_skill_candidates(self.chosen_class, extended)]
+        wanted = self.options.main_skill.current_key
+        if wanted == "do_not_set" or self.options.class_randomization:
+            self.primary_skill_name = self.random.choice(candidates)
+        else:
+            by_key = {name.lower().replace(" ", "_"): name for name in candidates}
+            if wanted not in by_key:
+                extra = {s.name.lower().replace(" ", "_") for s in core_skill_candidates(self.chosen_class, True)}
+                hint = (" Turn on expanded_core_spells (Extended Spellbook) for it." if wanted in extra
+                        else f" Choose one of these, or do_not_set: {', '.join(by_key)}.")
+                raise OptionError(f"Shining Soul 2 ({self.player_name}): main_skill can't be {wanted} "
+                                  f"for the class {self.chosen_class}.{hint}")
+            self.primary_skill_name = by_key[wanted]
         self.create_start_inventory()
         # The card quests are off with the two randomizers (user, 2026-12-17):
         # a kind of monster can vanish there, or turn up somewhere else.
@@ -175,7 +178,7 @@ class ShiningSoul2World(World):
         """Every check of this seed. The short goal keeps only the first sphere's."""
         locations = build_locations(
             include_chests=True,  # always on -- see QUESTS_AND_CHESTS_ALWAYS_ON
-            include_bosses=bool(self.options.include_boss_locations),
+            include_bosses=True,  # always on since 0.1.12 (user)
             include_quests=True,  # always on -- see QUESTS_AND_CHESTS_ALWAYS_ON
             include_colosseum=bool(self.options.include_colosseum_locations),
             optional_quests=self.enabled_quest_groups(),
@@ -187,7 +190,7 @@ class ShiningSoul2World(World):
             locations = [loc for loc in locations if loc.dungeon in SHORT_GOAL_DUNGEONS and loc.name not in late_ranks]
         if self.advanced_goal():
             locations += build_advanced_locations(
-                include_bosses=bool(self.options.include_boss_locations),
+                include_bosses=True,  # always on since 0.1.12 (user)
                 include_colosseum=bool(self.options.include_colosseum_locations),
                 optional_quests=self.enabled_quest_groups(),
                 quest_regions=self.quest_regions,
@@ -288,7 +291,7 @@ class ShiningSoul2World(World):
             self.chosen_class, self.primary_skill_name,
             bugged_skill_in_pool=self.bugged_skill_in_pool(),
             include_chests=True,  # always on -- see QUESTS_AND_CHESTS_ALWAYS_ON
-            include_bosses=bool(self.options.include_boss_locations),
+            include_bosses=True,  # always on since 0.1.12 (user)
             include_quests=True,  # always on -- see QUESTS_AND_CHESTS_ALWAYS_ON
             include_colosseum=bool(self.options.include_colosseum_locations),
             optional_quests=self.enabled_quest_groups(),

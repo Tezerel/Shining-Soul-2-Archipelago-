@@ -13,8 +13,9 @@ alone.
 ## Get started
 
 1. Download the files from the [Releases page](https://github.com/Tezerel/Shining-Soul-2-Archipelago-/releases).
-2. Follow the **[setup guide](docs/setup_en.md)**.
-3. Read the **[game info page](docs/game_info.md)** to see what changes in the game and where the checks are.
+2. Make your settings file on the **[settings page](https://tezerel.github.io/Shining-Soul-2-Archipelago-/)**.
+3. Follow the **[setup guide](docs/setup_en.md)**.
+4. Read the **[game info page](docs/game_info.md)** to see what changes in the game and where the checks are.
 
 | File | What it is |
 |---|---|
@@ -32,7 +33,7 @@ one.**
 - **Checks:** chests, bosses and Klantol's side quests, 192 in all with the default options.
 - **Dungeons** open with Location Unlock items. Only Goblin Fort is open from the start.
 - **Levels** come from Level Up items. If you'd rather earn them by fighting, turn on EXP Farm.
-- **Skills** come from items too. You start with one random main skill of your class at level 1.
+- **Skills** come from items too. You start with one main skill of your class at level 1, random or your pick.
   [How skills work](docs/game_info.md#how-do-skills-work)
 - **Goal:** beat Chaos in Normal mode. For a short game, beat the boss of Wizari's Palace instead. For a long one,
   beat Chaos and then the whole game again in Advanced mode, with its own checks.
@@ -42,13 +43,12 @@ one.**
 
 | Option | What it does | Default |
 |---|---|---|
-| Starting Class / Class Randomization | Pick one of the 8 classes, or get a random one | Your pick |
-| Spell Primary Allowed | Your random starting skill can be a spell, not only a weapon skill | On |
-| Expanded Core Spells | It can also be one of the weaker spells | Off |
+| Random Class / Set Class | Get a random class, or pick one of the 8 | Your pick |
+| Extended Spellbook | Your main skill can include weaker spells | Off |
+| Set Main Skill | Pick your main skill yourself, instead of a random one | Do Not Set |
 | Skill Fixes | Repairs the Warrior's Counter and the Brawler's Evade, which don't work in the original game, and adds them to the pool. The Dragonute's Magic Res also works against boss blasts | On |
 | EXP Farm | Fight for your levels, up to a limit that Level Up items raise | Off |
 | Level Up Percentage | The difficulty, 50 to 200: how many levels the Level Up items give in total. 150 is easier, 75 is harder | 100 |
-| Include Boss Locations | Bosses count as checks | On |
 | Include Colosseum Locations | The 10 Royal Colosseum ranks count as checks | Off |
 | Zavi Card Quest, Klantol Times Quest, Collect All Monster Cards | Extra checks that need rare monster drops | Off |
 | Enemy Shuffle | Moves monsters around the whole game, gives every spot a random monster, or swaps each kind of monster for another | Off |

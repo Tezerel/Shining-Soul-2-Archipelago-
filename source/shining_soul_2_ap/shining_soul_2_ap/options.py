@@ -11,23 +11,19 @@ from Options import Toggle, DefaultOnToggle, Choice, DeathLink, PerGameCommonOpt
 
 
 class ClassRandomization(Toggle):
-    """Randomize the player's starting class instead of choosing it.
-
-    Off by default -- most players will want to pick their class the normal way.
-    """
-    display_name = "Class Randomization"
+    """Get a random class, rolled when the game is generated. Set Class and
+    Set Main Skill do nothing then."""
+    display_name = "Random Class"
     default = False
 
 
 class StartingClass(Choice):
-    """Which class to play as. ONLY used when Class Randomization is off --
-    if Class Randomization is on, this is ignored and a class is rolled at
-    generation time instead.
+    """The class you play. Ignored when Random Class is on.
 
-    The skill items are made for this class, so the client gives you this
-    class in a New Game, whatever character you pick on the screen.
+    The skill items are made for this class, so the client forces it in a New
+    Game, whatever character you pick on the screen.
     """
-    display_name = "Starting Class"
+    display_name = "Set Class"
     option_warrior = 0
     option_sorceress = 1
     option_archer = 2
@@ -39,31 +35,58 @@ class StartingClass(Choice):
     default = 0
 
 
-class SpellPrimaryAllowed(DefaultOnToggle):
-    """Allow spell-type core skills to be selected as a class's guaranteed
-    primary skill (not just weapon-type skills).
-    """
-    display_name = "Spell Primary Allowed"
-    default = True
-
-
 class ExpandedCoreSpells(Toggle):
-    """Widen each class's primary-skill candidate list to include ALL of that
-    class's damaging spells, not just the hand-picked "core" ones.
+    """Your main skill can also be one of your class's weaker spells, the ones
+    that are harder to play with.
 
-    Off by default. The extra (expanded) spells are intentionally less
-    reliable/weaker primary-skill picks than the curated core list, so this
-    trades some primary-skill viability for more seed variety. This is a
-    single global toggle, not per-class.
-    """
-    display_name = "Expanded Core Spells"
+    Off: only a weapon skill, or Blaze or Blast (Sorceress), or Demon Breath
+    or Dagger Dance (Dark Wizard)."""
+    display_name = "Extended Spellbook"
     default = False
 
 
-class IncludeBossLocations(DefaultOnToggle):
-    """Include boss defeats as checks."""
-    display_name = "Include Boss Locations"
-    default = True
+class MainSkill(Choice):
+    """The skill you start with, which the logic counts on. do_not_set picks
+    one of your class's main skills at random. Ignored when Random Class is on.
+
+    It has to be a main skill of the class in Set Class:
+    Warrior: sword, spear, axe. Sorceress: rod, blaze, blast.
+    Archer: bow, spear. Dragonute: axe, flail. Priestess: rod, flail.
+    Brawler: claws, knife. Dark Wizard: rod, demon_breath, dagger_dance.
+    Ninja: sword, knife.
+    Only with Extended Spellbook: freeze, spark, inferno (Sorceress), summon
+    (Archer), shining_aura (Priestess), venom, darkness, morph, drain (Dark
+    Wizard), debris (Ninja)."""
+    display_name = "Set Main Skill"
+    option_do_not_set = 0
+    option_sword = 1
+    option_spear = 2
+    option_axe = 3
+    option_rod = 4
+    option_bow = 5
+    option_flail = 6
+    option_claws = 7
+    option_knife = 8
+    option_blaze = 9
+    option_blast = 10
+    option_demon_breath = 11
+    option_dagger_dance = 12
+    option_freeze = 13
+    option_spark = 14
+    option_inferno = 15
+    option_summon = 16
+    option_shining_aura = 17
+    option_venom = 18
+    option_darkness = 19
+    option_morph = 20
+    option_drain = 21
+    option_debris = 22
+    default = 0
+
+    @classmethod
+    def from_text(cls, text: str) -> "MainSkill":
+        # Archipelago's own "random" would pick any class's skill.
+        return super().from_text("do_not_set" if text.lower() == "random" else text)
 
 
 class IncludeColosseumLocations(Toggle):
@@ -346,9 +369,8 @@ class ShiningSoul2Options(PerGameCommonOptions):
     # with the real one. Removed -- no per-world code needed for this at all.
     class_randomization: ClassRandomization
     starting_class: StartingClass
-    spell_primary_allowed: SpellPrimaryAllowed
     expanded_core_spells: ExpandedCoreSpells
-    include_boss_locations: IncludeBossLocations
+    main_skill: MainSkill
     include_colosseum_locations: IncludeColosseumLocations
     skill_fixes: SkillFixes
     warrior_counter_in_pool: WarriorCounterInPool

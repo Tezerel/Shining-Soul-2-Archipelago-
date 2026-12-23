@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shining Soul II settings for Archipelago</title>
+<meta name="description" content="Choose your Shining Soul II randomizer options and download the settings file for Archipelago.">
+<style>
+:root {
+  --ground: #eef1f6; --panel: #ffffff; --ink: #1b2436; --soft: #56627a; --line: #cfd7e4;
+  --accent: #a3301f; --accent-ink: #ffffff; --mark: #f6e6c4; --code: #f5f7fb; --focus: #1f5fbf;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --ground: #131926; --panel: #1c2434; --ink: #e8ecf5; --soft: #a3aec4; --line: #35405a;
+  --accent: #ef8b6f; --accent-ink: #1c1210; --mark: #463a20; --code: #161d2b; --focus: #8ab8ff;
+} }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+.page { max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; }
+h1 { font: 700 clamp(28px, 5vw, 40px)/1.15 Georgia, "Times New Roman", serif; margin: 0 0 8px; text-wrap: balance; }
+h2 { font: 700 22px/1.2 Georgia, "Times New Roman", serif; margin: 0 0 4px; }
+p { margin: 0 0 12px; max-width: 68ch; }
+a { color: var(--accent); }
+.lead, .hint, .why { color: var(--soft); }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: start; margin-top: 24px; }
+section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 20px; margin-bottom: 16px; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 4px 20px; padding: 14px 0; border-top: 1px solid var(--line); }
+h2 + .row, .hint + .row { border-top: 0; }
+.row label.name { font-weight: 600; }
+.row .about { grid-column: 1; color: var(--soft); font-size: 15px; }
+.row .control { grid-column: 2; grid-row: 1 / span 2; justify-self: end; align-self: start; width: 100%; text-align: right; }
+.row.off label.name, .row.off .about { opacity: .6; }
+.why { font-size: 14px; font-style: italic; }
+select, input[type=text], input[type=number] { font: inherit; width: 100%; min-height: 40px; padding: 6px 10px; color: var(--ink);
+  background: var(--panel); border: 1px solid var(--soft); border-radius: 6px; }
+input[type=number] { width: 96px; }
+input[type=checkbox] { width: 24px; height: 24px; margin: 4px 0; accent-color: var(--accent); }
+button { font: inherit; font-weight: 600; min-height: 44px; padding: 8px 18px; border-radius: 6px; border: 1px solid var(--accent);
+  background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+button.plain { background: transparent; color: var(--accent); }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+aside { position: sticky; top: 16px; }
+aside section { margin: 0; }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.note { background: var(--mark); border-radius: 6px; padding: 10px 12px; font-size: 15px; margin: 0 0 12px; }
+.error { color: var(--accent); font-weight: 600; margin: 6px 0 0; }
+pre { margin: 0; padding: 12px; background: var(--code); border: 1px solid var(--line); border-radius: 6px; overflow: auto; max-height: 44vh;
+  font: 13px/1.45 Consolas, "Cascadia Mono", monospace; }
+[hidden] { display: none !important; }
+@media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } aside { position: static; } }
+@media (max-width: 520px) { .row { grid-template-columns: minmax(0, 1fr); } .row .control, .row .about { grid-column: 1; grid-row: auto; }
+  .row .control { text-align: left; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Shining Soul II settings</h1>
+  <p class="lead">Enter your name, pick your settings, and download your YAML file for Archipelago.</p>
+  <p><a href="https://github.com/Tezerel/Shining-Soul-2-Archipelago-/blob/main/docs/setup_en.md">Setup guide</a> ·
+    <a href="https://github.com/Tezerel/Shining-Soul-2-Archipelago-/blob/main/docs/game_info.md">What changes in the game</a> ·
+    <a href="https://github.com/Tezerel/Shining-Soul-2-Archipelago-/releases">Downloads</a></p>
+  <div class="layout">
+    <form id="form" onsubmit="return false">
+      <section>
+        <h2>You</h2>
+        <div class="row">
+          <label class="name" for="name">Player name</label>
+          <div class="about">Up to 16 characters. Everyone in a multiworld needs a different name.
+            <div class="error" id="name-error" role="alert" hidden></div></div>
+          <div class="control"><input type="text" id="name" maxlength="16" autocomplete="off" spellcheck="false" aria-describedby="name-error"></div>
+        </div>
+      </section>
+      <div id="groups"></div>
+    </form>
+    <aside>
+      <section>
+        <h2>Your file</h2>
+        <p class="hint">For version 0.1.12 of the game file, or newer.</p>
+        <p class="note" id="patch"></p>
+        <div class="buttons">
+          <button type="button" id="download">Download file</button>
+          <button type="button" id="copy" class="plain">Copy text</button>
+          <button type="button" id="reset" class="plain">Reset to defaults</button>
+        </div>
+        <p id="status" role="status" class="hint"></p>
+        <pre id="preview" tabindex="0" aria-label="Preview of the settings file"></pre>
+      </section>
+    </aside>
+  </div>
+</div>
+<script>
+const GROUPS = [{"title": "Goal", "hint": "", "options": [{"key": "goal", "label": "Goal", "about": "3 Goal Options of different lengths. Releases all remaining Items once the Goal has been completed.", "unless": [], "type": "choice", "choices": [["chaos", "Chaos (whole game)"], ["wizari", "Wizari's Palace (short)"], ["advanced_chaos", "Advanced Chaos (long)"]], "default": "chaos"}]}, {"title": "Class and skills", "hint": "", "options": [{"key": "class_randomization", "label": "Random Class", "about": "Rolls your class when the game is generated.", "unless": [], "type": "toggle", "default": false}, {"key": "starting_class", "label": "Set Class", "about": "Forces this class in game, regardless of what class you pick.", "unless": [["class_randomization", [false], "Random Class is on."]], "type": "choice", "choices": [["warrior", "Warrior"], ["sorceress", "Sorceress"], ["archer", "Archer"], ["dragonute", "Dragonute"], ["priestess", "Priestess"], ["brawler", "Brawler"], ["dark_wizard", "Dark Wizard"], ["ninja", "Ninja"]], "default": "warrior"}, {"key": "expanded_core_spells", "label": "Extended Spellbook", "about": "Your main skill can include weaker spells.", "unless": [], "type": "toggle", "default": false}, {"key": "main_skill", "label": "Set Main Skill", "about": "The skill you start with. Do Not Set picks a random one for your class.", "unless": [["class_randomization", [false], "Random Class is on."]], "type": "choice", "choices": [["do_not_set", "Do Not Set"], ["sword", "Sword"], ["spear", "Spear"], ["axe", "Axe"], ["rod", "Rod"], ["blaze", "Blaze"], ["blast", "Blast"], ["freeze", "Freeze"], ["spark", "Spark"], ["inferno", "Inferno"], ["bow", "Bow"], ["summon", "Summon"], ["flail", "Flail"], ["shining_aura", "Shining Aura"], ["claws", "Claws"], ["knife", "Knife"], ["demon_breath", "Demon Breath"], ["dagger_dance", "Dagger Dance"], ["venom", "Venom"], ["darkness", "Darkness"], ["morph", "Morph"], ["drain", "Drain"], ["debris", "Debris"]], "default": "do_not_set"}, {"key": "skill_fixes", "label": "Skill Fixes", "about": "Fixes Counter, Evade, and Magic Res skills.", "unless": [], "type": "toggle", "default": true}, {"key": "warrior_counter_in_pool", "label": "Broken Counter as an item", "about": "Adds the Warrior's Counter although it does nothing useful.", "unless": [["skill_fixes", [false], "Skill Fixes is on, so Counter works and is included."]], "type": "toggle", "default": false}, {"key": "brawler_evade_in_pool", "label": "Broken Evade as an item", "about": "Adds the Brawler's Evade although it does nothing.", "unless": [["skill_fixes", [false], "Skill Fixes is on, so Evade works and is included."]], "type": "toggle", "default": false}]}, {"title": "Levels", "hint": "", "options": [{"key": "exp_farm", "label": "EXP Farm", "about": "Off: Level Up items give you the levels right away. On: you fight for your levels, up to a limit that Level Up items raise.", "unless": [], "type": "toggle", "default": false}, {"key": "level_up_percentage", "label": "Difficulty (%)", "about": "Percentage value that adds or removes Level Up items from item pool. 100 is the usual amount, 150 is easier, 75 is harder.", "unless": [], "type": "range", "min": 50, "max": 200, "default": 100}]}, {"title": "Checks", "hint": "Chests, Bosses, and Side Quests are always checks. Some chests will require throwables.", "options": [{"key": "include_colosseum_locations", "label": "Royal Colosseum", "about": "The Colosseum's ranks are checks. Each rank opens with an item.", "unless": [], "type": "toggle", "default": false}, {"key": "klantol_times_quest", "label": "Klantol Times trades", "about": "4 checks for rare items that monsters drop.", "unless": [], "type": "toggle", "default": false}, {"key": "zavi_card_quest", "label": "Zavi's card trades", "about": "5 checks for monster cards. Expect to farm for them.", "unless": [["enemy_shuffle", ["off", "shuffle"], "Not possible while Enemy Shuffle picks random monsters."]], "type": "toggle", "default": false}, {"key": "collect_all_monster_cards", "label": "All monster cards", "about": "One check for the whole collection of 145 cards. A huge grind.", "unless": [["enemy_shuffle", ["off", "shuffle"], "Not possible while Enemy Shuffle picks random monsters."]], "type": "toggle", "default": false}]}, {"title": "Enemies, bosses and rooms", "hint": "", "options": [{"key": "enemy_shuffle", "label": "Enemy Shuffle", "about": "Shuffle moves the game's monsters around. Random gives every spot any monster. Swap turns each kind into another kind for the whole game.", "unless": [], "type": "choice", "choices": [["off", "Off"], ["shuffle", "Shuffle"], ["randomizer", "Random"], ["group_randomizer", "Swap kinds"]], "default": "off"}, {"key": "enemy_scaling", "label": "Enemy Scaling", "about": "Fits moved monsters to the place they end up in. Turn it off only if you want late monsters at full strength in Goblin Fort.", "unless": [["enemy_shuffle", ["shuffle", "randomizer", "group_randomizer"], "Only matters with Enemy Shuffle."]], "type": "toggle", "default": true}, {"key": "boss_shuffle", "label": "Boss Shuffle", "about": "Bosses trade places. Chaos stays at the end.", "unless": [], "type": "toggle", "default": false}, {"key": "boss_scaling", "label": "Boss Scaling", "about": "Fits moved bosses to the dungeon they end up in.", "unless": [["boss_shuffle", [true], "Only matters with Boss Shuffle."]], "type": "toggle", "default": true}, {"key": "room_shuffle", "label": "Room Shuffle", "about": "Mixes the rooms of the ten main dungeons, or also those of four side areas. Each keeps its length and its number of checks, and all enemies are scaled.", "unless": [], "type": "choice", "choices": [["off", "Off"], ["main_dungeons", "Main dungeons"], ["with_side_areas", "With side areas"]], "default": "off"}, {"key": "dungeon_order_shuffle", "label": "Dungeon Order Shuffle", "about": "Mixes the order of dungeon progression, but scales all enemies appropriately. Goblin Fort stays first and Chaos Castle last. Off with the short goal.", "unless": [], "type": "toggle", "default": false}]}, {"title": "Extras", "hint": "", "options": [{"key": "trap_percentage", "label": "Traps (%)", "about": "How many of the filler items are traps. 10 to 30 is a good start.", "unless": [], "type": "range", "min": 0, "max": 100, "default": 0}, {"key": "death_link", "label": "Death Link", "about": "When you die, everyone else with Death Link dies too, and the other way around.", "unless": [], "type": "toggle", "default": false}, {"key": "on_screen_messages", "label": "On-Screen Messages", "about": "Shows what you find and receive on the game screen.", "unless": [], "type": "toggle", "default": true}]}, {"title": "Archipelago", "hint": "Every game has these. The defaults are fine.", "options": [{"key": "progression_balancing", "label": "Progression Balancing", "about": "0 to 99. Higher means important items come earlier. 0 is off.", "unless": [], "type": "range", "min": 0, "max": 99, "default": 50}, {"key": "accessibility", "label": "Accessibility", "about": "Full: every check can be reached. Minimal: only what you need to win is guaranteed.", "unless": [], "type": "choice", "choices": [["full", "Full"], ["minimal", "Minimal"]], "default": "full"}]}];
+const PATCH = ["skill_fixes", "enemy_shuffle", "boss_shuffle", "room_shuffle", "dungeon_order_shuffle"];           // options that need a patched ROM
+const SKILLS = {"warrior": [["sword", "spear", "axe"], []], "sorceress": [["rod", "blaze", "blast"], ["freeze", "spark", "inferno"]], "archer": [["bow", "spear"], ["summon"]], "dragonute": [["axe", "flail"], []], "priestess": [["rod", "flail"], ["shining_aura"]], "brawler": [["claws", "knife"], []], "dark_wizard": [["rod", "demon_breath", "dagger_dance"], ["venom", "darkness", "morph", "drain"]], "ninja": [["sword", "knife"], ["debris"]]};         // class: [its main skills, those the Extended Spellbook adds]
+const OPTIONS = GROUPS.flatMap(g => g.options);
+const $ = id => document.getElementById(id);
+const KEY = "ss2-settings";
+const defaults = () => Object.fromEntries([["name", "Player1"], ...OPTIONS.map(o => [o.key, o.default])]);
+let values = defaults();
+
+// Anything else stored (an older page, edited by hand) falls back to the default.
+function valid(o, v) {
+  if (o.type === "toggle") return typeof v === "boolean";
+  if (o.type === "range") return Number.isInteger(v) && v >= o.min && v <= o.max;
+  return o.choices.some(c => c[0] === v);
+}
+try {
+  const old = JSON.parse(localStorage.getItem(KEY)) || {};
+  if (typeof old.name === "string") values.name = old.name.slice(0, 16);
+  for (const o of OPTIONS) if (valid(o, old[o.key])) values[o.key] = old[o.key];
+} catch (e) { /* storage blocked or broken: start from the defaults */ }
+
+function control(o) {
+  let el;
+  if (o.type === "choice") {
+    el = document.createElement("select");
+    for (const [value, label] of o.choices) el.add(new Option(label, value));
+  } else {
+    el = document.createElement("input");
+    el.type = o.type === "toggle" ? "checkbox" : "number";
+    if (o.type === "range") { el.min = o.min; el.max = o.max; el.step = 1; }
+  }
+  el.id = o.key;
+  el.setAttribute("aria-describedby", o.key + "-about");
+  el.addEventListener(o.type === "range" ? "input" : "change", () => {
+    if (o.type === "toggle") values[o.key] = el.checked;
+    else if (o.type === "choice") values[o.key] = el.value;
+    else if (el.value !== "" && Number.isFinite(+el.value)) values[o.key] = Math.min(o.max, Math.max(o.min, Math.round(+el.value)));
+    update();
+  });
+  if (o.type === "range") el.addEventListener("blur", () => { el.value = values[o.key]; });
+  return el;
+}
+
+for (const g of GROUPS) {
+  const section = document.createElement("section");
+  const h = document.createElement("h2"); h.textContent = g.title; section.append(h);
+  if (g.hint) { const p = document.createElement("p"); p.className = "hint"; p.textContent = g.hint; section.append(p); }
+  for (const o of g.options) {
+    const row = document.createElement("div"); row.className = "row"; row.id = o.key + "-row";
+    const label = document.createElement("label"); label.className = "name"; label.htmlFor = o.key; label.textContent = o.label;
+    const about = document.createElement("div"); about.className = "about"; about.id = o.key + "-about"; about.textContent = o.about;
+    const why = document.createElement("div"); why.className = "why"; why.id = o.key + "-why"; why.hidden = true; about.append(why);
+    const box = document.createElement("div"); box.className = "control"; box.append(control(o));
+    row.append(label, about, box); section.append(row);
+  }
+  $("groups").append(section);
+}
+
+// Set Main Skill only offers what the class can have. A pick that no longer fits goes back to Do Not Set.
+function mainSkills() {
+  const [usual, extra] = SKILLS[values.starting_class], el = $("main_skill");
+  const fits = ["do_not_set", ...usual, ...(values.expanded_core_spells ? extra : [])];
+  if (!fits.includes(values.main_skill)) values.main_skill = "do_not_set";
+  const names = Object.fromEntries(OPTIONS.find(o => o.key === "main_skill").choices);
+  el.replaceChildren(...fits.map(key => new Option(names[key], key)));
+  el.value = values.main_skill;
+}
+
+const isOff = o => (o.unless || []).find(([key, wanted]) => !wanted.includes(values[key]));
+
+function nameProblem(n) {
+  if (!n.trim()) return "Enter a name.";
+  if (n.trim().toLowerCase() === "archipelago" || n.trim().toLowerCase() === "meta") return "Archipelago keeps this name for itself.";
+  if (/[\u0000-\u001f]/.test(n)) return "This name has a character that doesn't work.";
+  return "";
+}
+// JSON strings are also valid YAML strings, so a name like "yes" or "a: b" stays a name.
+const yamlValue = (o, v) => o.type === "choice" ? JSON.stringify(v) : String(v);
+
+function yaml() {
+  const lines = ["# Shining Soul II settings for Archipelago, version 0.1.12 or newer.",
+    "# Put this file in Archipelago's Players folder, or send it to whoever hosts the game.",
+    "name: " + JSON.stringify(values.name.trim()), "game: Shining Soul 2", "", "Shining Soul 2:"];
+  for (const g of GROUPS) {
+    lines.push("  # " + g.title);
+    for (const o of g.options) lines.push(`  ${o.key}: ${yamlValue(o, values[o.key])}`);
+  }
+  return lines.join("\n") + "\n";
+}
+
+function update() {
+  const problem = nameProblem(values.name);
+  $("name-error").textContent = problem; $("name-error").hidden = !problem;
+  $("name").setAttribute("aria-invalid", !!problem);
+  mainSkills();
+  for (const o of OPTIONS) {
+    const why = isOff(o);
+    $(o.key).disabled = !!why;
+    $(o.key + "-row").classList.toggle("off", !!why);
+    $(o.key + "-why").hidden = !why;
+    $(o.key + "-why").textContent = why ? why[2] : "";
+  }
+  const patched = PATCH.some(key => values[key] !== false && values[key] !== "off");
+  $("patch").textContent = patched
+    ? "These settings change the ROM. Your game comes with a patch file (.apss2) that you open in the Archipelago Launcher."
+    : "These settings work with your unchanged ROM. There is no patch file to open.";
+  $("download").disabled = $("copy").disabled = !!problem;
+  $("preview").textContent = yaml();
+  $("status").textContent = "";
+  try { localStorage.setItem(KEY, JSON.stringify(values)); } catch (e) { /* the page works without it */ }
+}
+
+function show() {
+  $("name").value = values.name;
+  for (const o of OPTIONS) if (o.type === "toggle") $(o.key).checked = values[o.key]; else $(o.key).value = values[o.key];
+  update();
+}
+
+$("name").addEventListener("input", () => { values.name = $("name").value; update(); });
+$("reset").addEventListener("click", () => { const name = values.name; values = defaults(); values.name = name; show();
+  $("status").textContent = "Everything but your name is back to the default."; });
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(yaml()); $("status").textContent = "Copied."; }
+  catch (e) { getSelection().selectAllChildren($("preview")); $("status").textContent = "Couldn't copy. The text is selected, so press Ctrl+C."; }
+});
+$("download").addEventListener("click", () => {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([yaml()], {type: "text/yaml"}));
+  link.download = "Shining Soul 2 - " + values.name.trim().replace(/[\\/:*?"<>|]/g, "_") + ".yaml";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  $("status").textContent = "Saved as " + link.download + ".";
+});
+show();
+</script>
+</body>
+</html>

@@ -20,11 +20,16 @@ This is an early test version. Expect rough edges, and please report them (see t
 
 ## Make your settings file
 
+The easiest way is the [settings page](https://tezerel.github.io/Shining-Soul-2-Archipelago-/): enter your name, pick your
+settings and download the file. Put it in Archipelago's `Players` folder.
+
+Or make it by hand:
+
 1. In the Launcher, click **Generate Template Options**. A folder opens with one file per game.
 2. Copy `Shining Soul 2.yaml` into Archipelago's `Players` folder.
 3. Open the copy in a text editor, change `name`, and choose your options. Each one is explained in the file.
 
-For a first test, keep the default options and only choose `starting_class`. You can also use our
+For a first test, keep the default options and only choose your class (`starting_class`). You can also use our
 [`Shining Soul 2.yaml`](https://github.com/Tezerel/Shining-Soul-2-Archipelago-/blob/main/Shining%20Soul%202.yaml),
 which lists every option with a short explanation.
 
@@ -70,7 +75,7 @@ Which way depends on your options.
   areas to match the multiworld. Without a patch, BizHawk uses your normal Shining Soul II save, so first make a copy
   of your files in BizHawk's `GBA/SaveRAM` folder.
 - **Your class comes from the seed.** Pick any character in the game: you get the class from your settings file, or the
-  rolled one with Class Randomization on. Only the suggested name is that of the character you picked.
+  rolled one with Random Class on. Only the suggested name is that of the character you picked.
 - **Keep the client open while you play.** If the server connection drops, keep playing: the client remembers your
   checks and sends them when it's back. Chests you open while the client itself is closed don't count, but every chest
   is closed again on your next visit to the dungeon, so you can go back for them.

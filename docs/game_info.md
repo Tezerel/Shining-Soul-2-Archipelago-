@@ -70,28 +70,28 @@ Chests that need more than one player, or one particular weapon, aren't checks.
 
 ## How do skills work?
 
-Skills are always randomized. You start with one skill at level 1: your **main skill**, picked at random for each game.
+Skills are always randomized. You start with one skill at level 1: your **main skill**, picked at random unless you set it.
 The other skills stay at 0 until you find them. A game has 21 skill items for your class. Found all together, they
 bring your main skill to level 4 or 5, and the others to between 2 and 4. Which skills can go highest is random, so it's
 different in every game. The spoiler log shows where each item is.
 
 Your main skill matters most, because the harder dungeons expect it to be at a certain level
-(see [below](#when-should-i-go-where)). Two options decide which skills it can be:
+(see [below](#when-should-i-go-where)). These options decide which skill it is:
 
-- **Spell Primary Allowed** (on by default): it can be a spell. Turn it off to always start with a weapon skill.
-- **Expanded Core Spells** (off by default): it can also be one of the spells that are weaker or harder to play with.
-  It only works with Spell Primary Allowed on.
+- **Set Main Skill** (Do Not Set by default): pick the skill yourself. It has to be one of your class's in this table.
+  With Random Class on, it does nothing.
+- **Extended Spellbook** (off by default): it can also be one of the spells that are weaker or harder to play with.
 
-| Class | Weapon skills | Spells | Added by Expanded Core Spells |
+| Class | Weapon skills | Spells | Added by Extended Spellbook |
 |---|---|---|---|
 | Warrior | Sword, Spear, Axe | | |
 | Sorceress | Rod | Blaze, Blast | Freeze, Spark, Inferno |
-| Archer | Bow, Spear | Summon | |
+| Archer | Bow, Spear | | Summon |
 | Dragonute | Axe, Flail | | |
 | Priestess | Rod, Flail | | Shining Aura |
 | Brawler | Claws, Knife | | |
 | Dark Wizard | Rod | Demon Breath, Dagger Dance | Venom, Darkness, Morph, Drain |
-| Ninja | Sword, Knife | Debris | |
+| Ninja | Sword, Knife | | Debris |
 
 The Warrior's **Counter** and the Brawler's **Evade** don't work in the original game. **Skill Fixes** (on by default)
 repairs them and puts them in the item pool:
@@ -173,7 +173,7 @@ your own. By default, a moved monster or boss is scaled to the place where it en
 
 With Boss Shuffle on, Chaos Castle also has the Chaos Dragon fight in Normal mode, which the game normally keeps for
 Advanced. The room with the egg is skipped, so its ores are gone. The dragon's room can hold another boss, and the
-dragon can turn up somewhere else. Beating whatever is in the dragon's room is a check (with boss checks on). Without
+dragon can turn up somewhere else. Beating whatever is in the dragon's room is a check. Without
 Boss Shuffle, breaking the egg is a check instead.
 
 Enemy Shuffle has three modes, all across the whole game:

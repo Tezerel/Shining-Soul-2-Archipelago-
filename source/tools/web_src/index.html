@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shining Soul II settings for Archipelago</title>
+<meta name="description" content="Choose your Shining Soul II randomizer options and download the settings file for Archipelago.">
+<style>
+:root {
+  --ground: #eef1f6; --panel: #ffffff; --ink: #1b2436; --soft: #56627a; --line: #cfd7e4;
+  --accent: #a3301f; --accent-ink: #ffffff; --mark: #f6e6c4; --code: #f5f7fb; --focus: #1f5fbf;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --ground: #131926; --panel: #1c2434; --ink: #e8ecf5; --soft: #a3aec4; --line: #35405a;
+  --accent: #ef8b6f; --accent-ink: #1c1210; --mark: #463a20; --code: #161d2b; --focus: #8ab8ff;
+} }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+.page { max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; }
+h1 { font: 700 clamp(28px, 5vw, 40px)/1.15 Georgia, "Times New Roman", serif; margin: 0 0 8px; text-wrap: balance; }
+h2 { font: 700 22px/1.2 Georgia, "Times New Roman", serif; margin: 0 0 4px; }
+p { margin: 0 0 12px; max-width: 68ch; }
+a { color: var(--accent); }
+.lead, .hint, .why { color: var(--soft); }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: start; margin-top: 24px; }
+section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 20px; margin-bottom: 16px; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 4px 20px; padding: 14px 0; border-top: 1px solid var(--line); }
+h2 + .row, .hint + .row { border-top: 0; }
+.row label.name { font-weight: 600; }
+.row .about { grid-column: 1; color: var(--soft); font-size: 15px; }
+.row .control { grid-column: 2; grid-row: 1 / span 2; justify-self: end; align-self: start; width: 100%; text-align: right; }
+.row.off label.name, .row.off .about { opacity: .6; }
+.why { font-size: 14px; font-style: italic; }
+select, input[type=text], input[type=number] { font: inherit; width: 100%; min-height: 40px; padding: 6px 10px; color: var(--ink);
+  background: var(--panel); border: 1px solid var(--soft); border-radius: 6px; }
+input[type=number] { width: 96px; }
+input[type=checkbox] { width: 24px; height: 24px; margin: 4px 0; accent-color: var(--accent); }
+button { font: inherit; font-weight: 600; min-height: 44px; padding: 8px 18px; border-radius: 6px; border: 1px solid var(--accent);
+  background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+button.plain { background: transparent; color: var(--accent); }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+aside { position: sticky; top: 16px; }
+aside section { margin: 0; }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.note { background: var(--mark); border-radius: 6px; padding: 10px 12px; font-size: 15px; margin: 0 0 12px; }
+.error { color: var(--accent); font-weight: 600; margin: 6px 0 0; }
+pre { margin: 0; padding: 12px; background: var(--code); border: 1px solid var(--line); border-radius: 6px; overflow: auto; max-height: 44vh;
+  font: 13px/1.45 Consolas, "Cascadia Mono", monospace; }
+[hidden] { display: none !important; }
+@media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } aside { position: static; } }
+@media (max-width: 520px) { .row { grid-template-columns: minmax(0, 1fr); } .row .control, .row .about { grid-column: 1; grid-row: auto; }
+  .row .control { text-align: left; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Shining Soul II settings</h1>
+  <p class="lead">Enter your name, pick your settings, and download your YAML file for Archipelago.</p>
+  <p><a href="https://github.com/Tezerel/Shining-Soul-2-Archipelago-/blob/main/docs/setup_en.md">Setup guide</a> ·
+    <a href="https://github.com/Tezerel/Shining-Soul-2-Archipelago-/blob/main/docs/game_info.md">What changes in the game</a> ·
+    <a href="https://github.com/Tezerel/Shining-Soul-2-Archipelago-/releases">Downloads</a></p>
+  <div class="layout">
+    <form id="form" onsubmit="return false">
+      <section>
+        <h2>You</h2>
+        <div class="row">
+          <label class="name" for="name">Player name</label>
+          <div class="about">Up to 16 characters. Everyone in a multiworld needs a different name.
+            <div class="error" id="name-error" role="alert" hidden></div></div>
+          <div class="control"><input type="text" id="name" maxlength="16" autocomplete="off" spellcheck="false" aria-describedby="name-error"></div>
+        </div>
+      </section>
+      <div id="groups"></div>
+    </form>
+    <aside>
+      <section>
+        <h2>Your file</h2>
+        <p class="hint">For version __VERSION__ of the game file, or newer.</p>
+        <p class="note" id="patch"></p>
+        <div class="buttons">
+          <button type="button" id="download">Download file</button>
+          <button type="button" id="copy" class="plain">Copy text</button>
+          <button type="button" id="reset" class="plain">Reset to defaults</button>
+        </div>
+        <p id="status" role="status" class="hint"></p>
+        <pre id="preview" tabindex="0" aria-label="Preview of the settings file"></pre>
+      </section>
+    </aside>
+  </div>
+</div>
+<script>
+const GROUPS = __GROUPS__;
+const PATCH = __PATCH__;           // options that need a patched ROM
+const SKILLS = __SKILLS__;         // class: [its main skills, those the Extended Spellbook adds]
+const OPTIONS = GROUPS.flatMap(g => g.options);
+const $ = id => document.getElementById(id);
+const KEY = "ss2-settings";
+const defaults = () => Object.fromEntries([["name", "Player1"], ...OPTIONS.map(o => [o.key, o.default])]);
+let values = defaults();
+
+// Anything else stored (an older page, edited by hand) falls back to the default.
+function valid(o, v) {
+  if (o.type === "toggle") return typeof v === "boolean";
+  if (o.type === "range") return Number.isInteger(v) && v >= o.min && v <= o.max;
+  return o.choices.some(c => c[0] === v);
+}
+try {
+  const old = JSON.parse(localStorage.getItem(KEY)) || {};
+  if (typeof old.name === "string") values.name = old.name.slice(0, 16);
+  for (const o of OPTIONS) if (valid(o, old[o.key])) values[o.key] = old[o.key];
+} catch (e) { /* storage blocked or broken: start from the defaults */ }
+
+function control(o) {
+  let el;
+  if (o.type === "choice") {
+    el = document.createElement("select");
+    for (const [value, label] of o.choices) el.add(new Option(label, value));
+  } else {
+    el = document.createElement("input");
+    el.type = o.type === "toggle" ? "checkbox" : "number";
+    if (o.type === "range") { el.min = o.min; el.max = o.max; el.step = 1; }
+  }
+  el.id = o.key;
+  el.setAttribute("aria-describedby", o.key + "-about");
+  el.addEventListener(o.type === "range" ? "input" : "change", () => {
+    if (o.type === "toggle") values[o.key] = el.checked;
+    else if (o.type === "choice") values[o.key] = el.value;
+    else if (el.value !== "" && Number.isFinite(+el.value)) values[o.key] = Math.min(o.max, Math.max(o.min, Math.round(+el.value)));
+    update();
+  });
+  if (o.type === "range") el.addEventListener("blur", () => { el.value = values[o.key]; });
+  return el;
+}
+
+for (const g of GROUPS) {
+  const section = document.createElement("section");
+  const h = document.createElement("h2"); h.textContent = g.title; section.append(h);
+  if (g.hint) { const p = document.createElement("p"); p.className = "hint"; p.textContent = g.hint; section.append(p); }
+  for (const o of g.options) {
+    const row = document.createElement("div"); row.className = "row"; row.id = o.key + "-row";
+    const label = document.createElement("label"); label.className = "name"; label.htmlFor = o.key; label.textContent = o.label;
+    const about = document.createElement("div"); about.className = "about"; about.id = o.key + "-about"; about.textContent = o.about;
+    const why = document.createElement("div"); why.className = "why"; why.id = o.key + "-why"; why.hidden = true; about.append(why);
+    const box = document.createElement("div"); box.className = "control"; box.append(control(o));
+    row.append(label, about, box); section.append(row);
+  }
+  $("groups").append(section);
+}
+
+// Set Main Skill only offers what the class can have. A pick that no longer fits goes back to Do Not Set.
+function mainSkills() {
+  const [usual, extra] = SKILLS[values.starting_class], el = $("main_skill");
+  const fits = ["do_not_set", ...usual, ...(values.expanded_core_spells ? extra : [])];
+  if (!fits.includes(values.main_skill)) values.main_skill = "do_not_set";
+  const names = Object.fromEntries(OPTIONS.find(o => o.key === "main_skill").choices);
+  el.replaceChildren(...fits.map(key => new Option(names[key], key)));
+  el.value = values.main_skill;
+}
+
+const isOff = o => (o.unless || []).find(([key, wanted]) => !wanted.includes(values[key]));
+
+function nameProblem(n) {
+  if (!n.trim()) return "Enter a name.";
+  if (n.trim().toLowerCase() === "archipelago" || n.trim().toLowerCase() === "meta") return "Archipelago keeps this name for itself.";
+  if (/[\u0000-\u001f]/.test(n)) return "This name has a character that doesn't work.";
+  return "";
+}
+// JSON strings are also valid YAML strings, so a name like "yes" or "a: b" stays a name.
+const yamlValue = (o, v) => o.type === "choice" ? JSON.stringify(v) : String(v);
+
+function yaml() {
+  const lines = ["# Shining Soul II settings for Archipelago, version __VERSION__ or newer.",
+    "# Put this file in Archipelago's Players folder, or send it to whoever hosts the game.",
+    "name: " + JSON.stringify(values.name.trim()), "game: Shining Soul 2", "", "Shining Soul 2:"];
+  for (const g of GROUPS) {
+    lines.push("  # " + g.title);
+    for (const o of g.options) lines.push(`  ${o.key}: ${yamlValue(o, values[o.key])}`);
+  }
+  return lines.join("\n") + "\n";
+}
+
+function update() {
+  const problem = nameProblem(values.name);
+  $("name-error").textContent = problem; $("name-error").hidden = !problem;
+  $("name").setAttribute("aria-invalid", !!problem);
+  mainSkills();
+  for (const o of OPTIONS) {
+    const why = isOff(o);
+    $(o.key).disabled = !!why;
+    $(o.key + "-row").classList.toggle("off", !!why);
+    $(o.key + "-why").hidden = !why;
+    $(o.key + "-why").textContent = why ? why[2] : "";
+  }
+  const patched = PATCH.some(key => values[key] !== false && values[key] !== "off");
+  $("patch").textContent = patched
+    ? "These settings change the ROM. Your game comes with a patch file (.apss2) that you open in the Archipelago Launcher."
+    : "These settings work with your unchanged ROM. There is no patch file to open.";
+  $("download").disabled = $("copy").disabled = !!problem;
+  $("preview").textContent = yaml();
+  $("status").textContent = "";
+  try { localStorage.setItem(KEY, JSON.stringify(values)); } catch (e) { /* the page works without it */ }
+}
+
+function show() {
+  $("name").value = values.name;
+  for (const o of OPTIONS) if (o.type === "toggle") $(o.key).checked = values[o.key]; else $(o.key).value = values[o.key];
+  update();
+}
+
+$("name").addEventListener("input", () => { values.name = $("name").value; update(); });
+$("reset").addEventListener("click", () => { const name = values.name; values = defaults(); values.name = name; show();
+  $("status").textContent = "Everything but your name is back to the default."; });
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(yaml()); $("status").textContent = "Copied."; }
+  catch (e) { getSelection().selectAllChildren($("preview")); $("status").textContent = "Couldn't copy. The text is selected, so press Ctrl+C."; }
+});
+$("download").addEventListener("click", () => {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([yaml()], {type: "text/yaml"}));
+  link.download = "Shining Soul 2 - " + values.name.trim().replace(/[\\/:*?"<>|]/g, "_") + ".yaml";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  $("status").textContent = "Saved as " + link.download + ".";
+});
+show();
+</script>
+</body>
+</html>

@@ -2,12 +2,10 @@
 Per-class skill data.
 
 Each class has a list of skills. A subset are "core skills" -- candidates
-for the single guaranteed "primary" skill chosen at generation time for
-that class. Core skills marked is_spell=True are only eligible as the
-primary pick if the spell_primary_allowed option is on. Core skills marked
-is_expanded=True are only candidates if the expanded_core_spells option is
-on (they're intentionally weaker/less reliable primary picks than the
-hand-curated core list).
+for the single guaranteed "primary" (main) skill: rolled at generation time,
+or set with the main_skill option. Core skills marked is_expanded=True only
+count with expanded_core_spells ("Extended Spellbook") on: they're weaker or
+less reliable main skills.
 
 All skills (core or not) share the same progressive-item mechanic; the
 primary skill differs only by having a set_rules logic dependency attached
@@ -93,7 +91,7 @@ SKILLS_BY_CLASS: dict[str, list[SkillDef]] = {
     "Archer": [
         SkillDef("Bow", is_core=True),
         SkillDef("Spear", is_core=True),
-        SkillDef("Summon", is_core=True, is_spell=True),
+        SkillDef("Summon", is_core=True, is_spell=True, is_expanded=True),
         SkillDef("Range"),
         SkillDef("Enchant"),
         SkillDef("Anti-flying"),
@@ -145,7 +143,7 @@ SKILLS_BY_CLASS: dict[str, list[SkillDef]] = {
     "Ninja": [
         SkillDef("Sword", is_core=True),
         SkillDef("Knife", is_core=True),
-        SkillDef("Debris", is_core=True, is_spell=True),
+        SkillDef("Debris", is_core=True, is_spell=True, is_expanded=True),
         # Shadow does no damage (user's boss test, 2026-12-18): never the main skill.
         SkillDef("Shadow", is_spell=True),
         SkillDef("Critical"),
@@ -156,15 +154,12 @@ SKILLS_BY_CLASS: dict[str, list[SkillDef]] = {
 }
 
 
-def core_skill_candidates(class_name: str, spell_primary_allowed: bool,
-                           expanded_core_spells: bool) -> list[SkillDef]:
+def core_skill_candidates(class_name: str, expanded_core_spells: bool) -> list[SkillDef]:
     """Return the skills eligible to be picked as this class's guaranteed
     primary skill, given the current option settings."""
     candidates = []
     for skill in SKILLS_BY_CLASS[class_name]:
         if not skill.is_core:
-            continue
-        if skill.is_spell and not spell_primary_allowed:
             continue
         if skill.is_expanded and not expanded_core_spells:
             continue

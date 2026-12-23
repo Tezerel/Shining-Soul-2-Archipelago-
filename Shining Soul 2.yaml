@@ -35,27 +35,28 @@ Shining Soul 2:
   # true = the game screen shows what you find and receive.
   on_screen_messages: true
 
-  # --- Class ---
-  # warrior, sorceress, archer, dragonute, priestess, brawler, dark_wizard or ninja.
-  # You get this class in the game, whatever character you pick there.
-  starting_class: warrior
-
-  # true = you get a random class instead.
+  # --- Class and skills ---
+  # true = you get a random class.
   class_randomization: false
 
-  # --- Skills ---
-  # Skills always come from items. You start with one of your class's main skills at
-  # level 1, picked at random. These two options decide which skills it can be.
+  # warrior, sorceress, archer, dragonute, priestess, brawler, dark_wizard or ninja.
+  # Forces this class in game, regardless of what class you pick. Ignored with a random class.
+  starting_class: warrior
 
-  # true = it can be a spell. false = only a weapon skill.
-  spell_primary_allowed: true
-
-  # true = it can be any of your class's damaging spells, also the weaker ones.
+  # Extended Spellbook. true = your main skill can include weaker spells.
   expanded_core_spells: false
 
-  # Repairs the Warrior's Counter and the Brawler's Evade, which don't work in the
-  # original game, and puts them in the item pool. The Dragonute's Magic Res also protects
-  # from boss blasts. Your seed then comes with a patch file.
+  # The skill you start with. do_not_set = a random one of your class. Ignored with a random class.
+  # Warrior: sword, spear, axe             Sorceress: rod, blaze, blast
+  # Archer: bow, spear                     Dragonute: axe, flail
+  # Priestess: rod, flail                  Brawler: claws, knife
+  # Ninja: sword, knife                    Dark Wizard: rod, demon_breath, dagger_dance
+  # Only with expanded_core_spells: true:
+  #   Sorceress: freeze, spark, inferno    Dark Wizard: venom, darkness, morph, drain
+  #   Archer: summon    Priestess: shining_aura    Ninja: debris
+  main_skill: do_not_set
+
+  # Fixes Counter, Evade, and Magic Res skills. Your seed then comes with a patch file.
   skill_fixes: true
 
   # Only with skill_fixes: false. true = put the broken skill in the item pool anyway.
@@ -72,7 +73,7 @@ Shining Soul 2:
   level_up_percentage: 100
 
   # --- Checks ---
-  include_boss_locations: true
+  # Chests, bosses and side quests are always checks. Some chests will require throwables.
   include_colosseum_locations: false   # the Royal Colosseum's 10 ranks
 
   # These need rare monster drops.
