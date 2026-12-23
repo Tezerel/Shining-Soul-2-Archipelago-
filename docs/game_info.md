@@ -91,7 +91,7 @@ Your main skill matters most, because the harder dungeons expect it to be at a c
 | Priestess | Rod, Flail | | Shining Aura |
 | Brawler | Claws, Knife | | |
 | Dark Wizard | Rod | Demon Breath, Dagger Dance | Venom, Darkness, Morph, Drain |
-| Ninja | Sword, Knife | Debris | Shadow |
+| Ninja | Sword, Knife | Debris | |
 
 The Warrior's **Counter** and the Brawler's **Evade** don't work properly in the original game, so they aren't in the
 item pool. **Warrior Counter Skill In Pool** and **Brawler Evade Skill In Pool** put them in anyway. That doesn't repair
@@ -158,6 +158,11 @@ With the Advanced Chaos goal, Advanced mode has the same rows, once Chaos in Nor
 
 Yes, with Enemy Shuffle and Boss Shuffle. Both are off by default and need a patched ROM, which Archipelago makes from
 your own. By default, a moved monster or boss is scaled to the place where it ends up. Chaos always stays at the end.
+
+With Boss Shuffle on, Chaos Castle also has the Chaos Dragon fight in Normal mode, which the game normally keeps for
+Advanced. The room with the egg is skipped, so its ores are gone. The dragon's room can hold another boss, and the
+dragon can turn up somewhere else. Beating whatever is in the dragon's room is a check (with boss checks on). Without
+Boss Shuffle, breaking the egg is a check instead.
 
 Enemy Shuffle has three modes, all across the whole game:
 
