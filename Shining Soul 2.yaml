@@ -54,7 +54,8 @@ Shining Soul 2:
   expanded_core_spells: false
 
   # Repairs the Warrior's Counter and the Brawler's Evade, which don't work in the
-  # original game, and puts them in the item pool. Your seed then comes with a patch file.
+  # original game, and puts them in the item pool. The Dragonute's Magic Res also protects
+  # from boss blasts. Your seed then comes with a patch file.
   skill_fixes: true
 
   # Only with skill_fixes: false. true = put the broken skill in the item pool anyway.
@@ -65,6 +66,10 @@ Shining Soul 2:
   # false = Level Up items give you the levels right away.
   # true = earn levels by fighting, up to a limit that Level Up items raise.
   exp_farm: false
+
+  # The difficulty. 50 to 200: how many levels the Level Up items give in total, in percent.
+  # 100 = usual. 150 = easier, you are about half again the level. 75 = harder.
+  level_up_percentage: 100
 
   # --- Checks ---
   include_boss_locations: true
@@ -81,4 +86,5 @@ Shining Soul 2:
   enemy_scaling: true                  # fit moved monsters to the place they end up in
   boss_shuffle: false
   boss_scaling: true                   # the same for bosses
-  room_shuffle: false                  # mix the rooms of the ten main dungeons (always scaled)
+  room_shuffle: off                    # off, main_dungeons or with_side_areas: mix the rooms of the dungeons (always scaled)
+  dungeon_order_shuffle: false         # mix which main dungeon comes when (always scaled)

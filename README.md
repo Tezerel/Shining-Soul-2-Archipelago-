@@ -20,6 +20,7 @@ alone.
 |---|---|
 | `shining_soul_2_ap.apworld` | Adds the game to Archipelago. Everyone who plays this game needs it, and so does whoever generates the multiworld. |
 | `ss2_ap.zip` | Optional tracker pack for [PopTracker](https://github.com/black-sliver/PopTracker). |
+| `tracker_icons.html` | Optional: gives the tracker the game's own icons, cut from your own ROM. [How to use it](docs/setup_en.md#game-icons-in-the-tracker) |
 | `boss_tester.zip` | Optional [boss tester](docs/boss_tester.md): fight any boss at the randomizer's levels, without Archipelago. |
 | [`Shining Soul 2.yaml`](Shining%20Soul%202.yaml) | The settings file, with every option explained. |
 
@@ -44,14 +45,16 @@ one.**
 | Starting Class / Class Randomization | Pick one of the 8 classes, or get a random one | Your pick |
 | Spell Primary Allowed | Your random starting skill can be a spell, not only a weapon skill | On |
 | Expanded Core Spells | It can also be one of the weaker spells | Off |
-| Skill Fixes | Repairs the Warrior's Counter and the Brawler's Evade, which don't work in the original game, and adds them to the pool | On |
+| Skill Fixes | Repairs the Warrior's Counter and the Brawler's Evade, which don't work in the original game, and adds them to the pool. The Dragonute's Magic Res also works against boss blasts | On |
 | EXP Farm | Fight for your levels, up to a limit that Level Up items raise | Off |
+| Level Up Percentage | The difficulty, 50 to 200: how many levels the Level Up items give in total. 150 is easier, 75 is harder | 100 |
 | Include Boss Locations | Bosses count as checks | On |
 | Include Colosseum Locations | The 10 Royal Colosseum ranks count as checks | Off |
 | Zavi Card Quest, Klantol Times Quest, Collect All Monster Cards | Extra checks that need rare monster drops | Off |
 | Enemy Shuffle | Moves monsters around the whole game, gives every spot a random monster, or swaps each kind of monster for another | Off |
 | Boss Shuffle | Moves the bosses around. Chaos stays at the end | Off |
-| Room Shuffle | Mixes the rooms of the ten main dungeons. Each keeps its length and its number of checks | Off |
+| Room Shuffle | Mixes the rooms of the ten main dungeons, or of four side areas too. Each keeps its length and its number of checks | Off |
+| Dungeon Order Shuffle | Mixes which main dungeon comes when, with monsters, bosses and loot to match. Goblin Fort stays first, Chaos Castle last | Off |
 | Goal | Chaos, the much shorter Wizari, or Advanced Chaos (Normal, then Advanced mode) | Chaos |
 | Trap Percentage | How many filler items become [traps](docs/game_info.md#what-do-the-traps-do) | 0 |
 | Death Link | When you die, everyone else with it on dies too, and the other way around | Off |
@@ -74,7 +77,7 @@ Look at the [known issues](docs/setup_en.md#known-issues) first. If it isn't the
 ## Credits
 
 - Made by Tezerel.
-- [RandomNelly](https://github.com/RandomNelly/Shining-Soul-2-Mods), for the Warrior Counter and Brawler Evade fixes.
+- [RandomNelly](https://github.com/RandomNelly/Shining-Soul-2-Mods), for the Warrior Counter, Brawler Evade and Dragonute Magic Res fixes.
   The original Counter fix, for the Chinese version, is by 聆听红蓝. In this randomizer Evade gives 5% per level.
 - [Archipelago](https://github.com/ArchipelagoMW/Archipelago), [BizHawk](https://github.com/TASEmulators/BizHawk) and
   [PopTracker](https://github.com/black-sliver/PopTracker), which this runs on.

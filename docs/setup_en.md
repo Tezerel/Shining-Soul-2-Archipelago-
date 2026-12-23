@@ -44,7 +44,7 @@ and which options change it.
 
 Which way depends on your options.
 
-**With Skill Fixes (on by default), Enemy Shuffle, Boss Shuffle or Room Shuffle, the zip file has a `.apss2` patch file for you:**
+**With Skill Fixes (on by default), Enemy Shuffle, Boss Shuffle, Room Shuffle or Dungeon Order Shuffle, the zip file has a `.apss2` patch file for you:**
 
 1. Extract the `.apss2` file from the zip.
 2. In the Launcher, click **Open Patch** and pick it. The first time, Archipelago asks for your Shining Soul II ROM
@@ -101,7 +101,8 @@ you from going in sooner once it's unlocked.
 With the Advanced Chaos goal, Advanced mode asks for the same again, with more: level 51 and main skill 4 for its
 first dungeons, then 64 and 5, 74 and 6, and 84 and 7 for its Chaos.
 
-The highest level you can reach is 51, 18 with the short Wizari goal, or 100 with the Advanced Chaos goal. The side dungeons are on the
+The highest level you can reach is 51, 18 with the short Wizari goal, or 100 with the Advanced Chaos goal (at the default
+Level Up Percentage). The side dungeons are on the
 [game info page](https://github.com/Tezerel/Shining-Soul-2-Archipelago-/blob/main/docs/game_info.md#when-should-i-go-where).
 
 ## Tracker (optional)
@@ -111,6 +112,12 @@ The highest level you can reach is 51, 18 with the short Wizari goal, or 100 wit
 3. Click **AP** at the top, then enter the server address, your player name and the password (empty if there is none).
 
 Items, checks and what you can reach now update by themselves.
+
+### Game icons in the tracker
+
+The pack has drawn icons, because the game's art can't be shared. `tracker_icons.html` from the Releases page cuts the
+real ones out of your own ROM: 31 of the 49 skills and all 8 classes. Download it, open it in your browser and follow the
+steps on it. Nothing is uploaded.
 
 ## Known issues
 

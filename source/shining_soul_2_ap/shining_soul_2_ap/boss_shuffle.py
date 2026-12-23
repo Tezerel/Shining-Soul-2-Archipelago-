@@ -189,18 +189,19 @@ def room_writes(dungeon: str, home: str, arena: str) -> list[tuple[int, bytes]]:
 
 
 def boss_rom_writes(placement: dict[str, str], scaling: bool,
-                    arenas: dict[str, str] | None = None, rows=(), table_at: int | None = None) -> list[tuple[int, bytes]]:
+                    arenas: dict[str, str] | None = None, rows=(), table_at: int | None = None,
+                    order: dict[str, str] | None = None) -> list[tuple[int, bytes]]:
     """Every ROM write for a placement. Bosses that stay home change nothing.
     arenas: with the room shuffle; otherwise worked out from the placement.
-    rows, table_at: see visual_writes."""
+    rows, table_at: see visual_writes. order: dungeon_order.py; a boss is as strong as
+    the one of the place its dungeon has."""
     arenas = plan_arenas(placement) if arenas is None else arenas
     writes = visual_writes(arenas, rows, table_at)
     for dungeon, home in placement.items():
-        if dungeon == home == arenas[dungeon]:
-            continue
-        slot, boss = ROOM_BY_DUNGEON[dungeon], ROOM_BY_DUNGEON[home]
-        writes += room_writes(dungeon, home, arenas[dungeon])
-        if dungeon == home:
+        slot, boss = ROOM_BY_DUNGEON[(order or {}).get(dungeon, dungeon)], ROOM_BY_DUNGEON[home]
+        if not dungeon == home == arenas[dungeon]:
+            writes += room_writes(dungeon, home, arenas[dungeon])
+        if slot == boss:
             continue
         # Loot follows the dungeon, with or without scaling.
         writes.append((boss.item_level_offset, struct.pack("<H", slot.item_level)))

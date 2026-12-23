@@ -46,7 +46,7 @@ enemy_shuffle = importlib.import_module("ss2world.enemy_shuffle")
 side_bosses = importlib.import_module("ss2world.side_boss_shuffle")
 room_data = importlib.import_module("ss2world.data.rooms")
 
-PACK_VERSION = "0.3.2"
+PACK_VERSION = "0.3.3"
 
 # Where each area sits on the map art (ss2 map.png, 1344x896): (x, y) of
 # its landmark. The art isn't the real game map; the user assigned each
@@ -89,7 +89,7 @@ DISPLAY = {"The Last Battle / Chaos' Domain": "The Last Battle"}
 
 LEVELS_IN_POOL = sum({n: v for v, n in items.LEVEL_UP_ITEM_NAMES.items()}[d.name] * d.quantity
                      for s in spheres.SPHERES + spheres.ADVANCED_SPHERES
-                     for d in items.build_level_up_items_for_sphere(s))
+                     for d in items.build_level_up_items_for_sphere(s, spheres.MAX_LEVEL_PERCENT))
 ADV = spheres.ADV_PREFIX   # the Advanced part of the goal "advanced_chaos": its own map tab
 
 
@@ -172,7 +172,7 @@ def movable_checks():
            for q in dungeons.SIDE_QUESTS if q.group == "zavi_card_quest"]
     for name, region in dungeons.REPEAT_BOSS_LOCATIONS:
         out.append((name, name, region, boss_areas | {region}))
-    # The room shuffle: chests in rooms that move can be in any of the ten main dungeons.
+    # The room shuffle: chests in rooms that move can be in any dungeon that takes part.
     main = set(room_data.NAMES.values())
     chests = {name: room_data.NAMES[slot[0]] for slot, room in room_data.ROOMS.items()
               if room.kind in ("room", "pair") for name in room.checks}
@@ -291,6 +291,8 @@ def lua_data(mapping):
         mand = ", ".join(lua_str(slug(n)) for n in s.mandatory_dungeons)
         L.append(f"    [{s.number}] = {{primary = {s.required_primary_level}, char_level = {s.required_char_level}, mandatory = {{{mand}}}}},")
     L.append("}")
+    story = ", ".join(lua_str(slug(n)) for s in spheres.SPHERES for n in s.mandatory_dungeons)
+    L.append(f"STORY = {{{story}}}  -- the main dungeons, which the dungeon order shuffle moves")
     areas = ", ".join(lua_str(slug(d.name)) for d in dungeons.DUNGEONS if d.name not in rules.NO_MONSTER_AREAS)
     L.append(f"MONSTER_AREAS = {{{areas}}}  -- Collect All Monster Cards needs all of these")
     last_battle = slug("The Last Battle / Chaos' Domain")

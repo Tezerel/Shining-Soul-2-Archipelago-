@@ -29,6 +29,12 @@ function primary_level()
     return best
 end
 
+-- Levels from Level Ups a sphere asks for; LEVEL_PERCENT = the option level_up_percentage (Sphere.levels_needed).
+LEVEL_PERCENT = 100
+local function levels_needed(s)
+    return (s.char_level - 1) * LEVEL_PERCENT // 100
+end
+
 -- Every mandatory dungeon of spheres first..last reachable.
 local function spheres_cleared(first, last)
     for s = first, last do
@@ -49,7 +55,7 @@ function can_enter(slug)
     if d.sphere then
         local s = SPHERES[d.sphere]
         if s.primary > 0 and primary_level() < s.primary then return false end
-        if s.char_level > 1 and count("levels") < s.char_level - 1 then return false end
+        if count("levels") < levels_needed(s) then return false end
         if not spheres_cleared(d.adv and 5 or 1, d.sphere - 1) then return false end
     end
     return true
@@ -59,7 +65,7 @@ end
 function colosseum(n, sphere, a)
     local s = SPHERES[tonumber(sphere)]
     return count(a and "acolosseum" or "colosseum") >= tonumber(n) and primary_level() >= s.primary
-        and count("levels") >= s.char_level - 1
+        and count("levels") >= levels_needed(s)
 end
 
 -- A Normal dungeon's slug in the mode given (a = Advanced).
@@ -82,14 +88,28 @@ local function slugs(names, a)
     return t
 end
 
+local HOME_SPHERE = {}
+for _, slug in ipairs(STORY) do HOME_SPHERE[slug] = DUNGEONS[slug].sphere end
+
 function set_moves(slot_data)
     slot_data = slot_data or {}
+    LEVEL_PERCENT = math.floor(slot_data.level_percent or 100)
     local regions, areas = slot_data.quest_regions or {}, slot_data.zavi_areas or {}
     ZAVI_AREAS, CARD_SETS, ABSENT = {}, {}, {}
     for id, m in pairs(MOVABLE) do
         local moved = SLUGS[regions[m.key] or ""]
         PLACE[id] = moved and in_mode(moved, m.adv) or m.home
         if areas[m.key] then ZAVI_AREAS[id] = slugs(areas[m.key], m.adv) end
+    end
+    -- Dungeon order shuffle: another sphere for the main dungeons (Advanced: 4 higher).
+    local moved = slot_data.dungeon_spheres or {}
+    for _, s in pairs(SPHERES) do s.mandatory = {} end
+    for _, slug in ipairs(STORY) do
+        for _, a in ipairs({false, true}) do
+            local d = DUNGEONS[in_mode(slug, a)]
+            d.sphere = math.floor(moved[DUNGEONS[slug].name] or HOME_SPHERE[slug]) + (a and 4 or 0)
+            table.insert(SPHERES[d.sphere].mandatory, in_mode(slug, a))
+        end
     end
     for _, set in ipairs(slot_data.card_areas or {}) do CARD_SETS[#CARD_SETS + 1] = set end
 end

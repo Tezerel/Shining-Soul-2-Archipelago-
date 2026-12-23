@@ -28,10 +28,14 @@ from __future__ import annotations
 
 import math
 import struct
+from dataclasses import replace
 from functools import lru_cache
 
+from .boss_shuffle import curve as final_boss_curve
 from .data.monster_stats import MONSTER_STATS
 from .data.side_boss_rooms import SIDE_ROOMS, SIDE_SCRIPT, SideRoom
+from .data.rooms import LOOT
+from .dungeon_order import LOCATION, level_factor
 from .enemy_scaling import raw_entry, scale_spells
 
 SIDE_BY_BOSS = {room.boss: room for room in SIDE_ROOMS}
@@ -46,6 +50,7 @@ CLONE_CODE = ((0xAE3AC, 4, 0xADD34, 40), (0xAE37A, 3, 0xADD1C, 85))
 CLONE_ATK_CALL, CLONE_ATK_CODE = 0xAE436, 0x33B640   # unused space, before shadow_fix.py's; until 0.1.9 it was on top of skill_fixes.py's Evade code
 CLONE_INT_CALL, CLONE_INT_CODE = 0xAE3C6, 0x33B6C0
 SET_ATK, IS_ADVANCED, AFTER_COPY = 0x0801C52C, 0x0800C814, 0x08068168
+NO_ORDER: dict[str, str] = {}   # dungeon_order.py: the usual order
 NEARBY = ((-4, 3), (4, 3), (-4, -3), (4, -3))   # spots for helpers around an arena's main spot
 START_TASKS = 0x080161C8
 BOSS_ROOM_FLAG = 0x0800C780   # sets it, as mid-boss rooms do before loading
@@ -147,8 +152,9 @@ def room_writes(place: SideRoom, boss: SideRoom, arena: SideRoom) -> list[tuple[
     return writes + [(offset, struct.pack("<I", value)) for offset, value in values]
 
 
-def side_rom_writes(placement: dict[str, str], arenas: dict[str, str] | None = None) -> list[tuple[int, bytes]]:
-    """arenas: {place: place whose arena it has}, from the room shuffle."""
+def side_rom_writes(placement: dict[str, str], arenas: dict[str, str] | None = None,
+                    order: dict[str, str] | None = None) -> list[tuple[int, bytes]]:
+    """arenas: {place: place whose arena it has}, from the room shuffle. order: dungeon_order.py."""
     writes = []
     # Without the dragon in the pool (boss shuffle off) the egg room stays. Until 0.1.9
     # every patched seed skipped it.
@@ -161,11 +167,14 @@ def side_rom_writes(placement: dict[str, str], arenas: dict[str, str] | None = N
         writes += DRAGON_SCRIPT_FIXES
     for place, boss in placement.items():
         arena = (arenas or {}).get(place, place)
-        if place == boss == arena:
-            continue
-        writes += room_writes(SIDE_BY_BOSS[place], SIDE_BY_BOSS[boss], SIDE_BY_BOSS[arena])
-        # Loot follows the place.
-        writes.append((SIDE_BY_BOSS[boss].group + 0x32, struct.pack("<H", SIDE_BY_BOSS[place].item_level)))
+        if not place == boss == arena:
+            writes += room_writes(SIDE_BY_BOSS[place], SIDE_BY_BOSS[boss], SIDE_BY_BOSS[arena])
+        # Loot follows the place, and the place its dungeon has.
+        level, dungeon = SIDE_BY_BOSS[place].item_level, SIDE_BY_BOSS[place].dungeon
+        if (order or {}).get(dungeon, dungeon) != dungeon:
+            level = LOOT[LOCATION[order[dungeon]]]
+        if level != SIDE_BY_BOSS[boss].item_level:
+            writes.append((SIDE_BY_BOSS[boss].group + 0x32, struct.pack("<H", level)))
     return writes
 
 
@@ -176,13 +185,41 @@ def side_rom_writes(placement: dict[str, str], arenas: dict[str, str] | None = N
 NORMAL_STAND_IN = {CHAOS_DRAGON: "Gillespie 3"}
 
 
-def strength(place: SideRoom, advanced: int) -> SideRoom:
+def strength(place: SideRoom, advanced: int, order: dict[str, str] = NO_ORDER) -> SideRoom:
     """The room whose numbers a place's fight aims at."""
-    return place if advanced else SIDE_BY_BOSS.get(NORMAL_STAND_IN.get(place.boss), place)
+    target = place if advanced else SIDE_BY_BOSS.get(NORMAL_STAND_IN.get(place.boss), place)
+    return in_other_place(target, order[place.dungeon]) if moved_dungeon(place, order) else target
 
 
-def scaled_here(place: str, boss: str) -> bool:
-    return place != boss or place in NORMAL_STAND_IN
+def moved_dungeon(place: SideRoom, order: dict[str, str] = NO_ORDER) -> bool:
+    return order.get(place.dungeon, place.dungeon) != place.dungeon
+
+
+def scaled_here(place: str, boss: str, order: dict[str, str] = NO_ORDER) -> bool:
+    return place != boss or place in NORMAL_STAND_IN or moved_dungeon(SIDE_BY_BOSS[place], order)
+
+
+@lru_cache(maxsize=None)
+def in_other_place(room: SideRoom, dungeon: str) -> SideRoom:
+    """The same fight in a dungeon that takes another one's place: its level moves by as
+    much as the dungeon's other monsters', its stats along the typical curve."""
+    home, there = LOCATION[room.dungeon], LOCATION[dungeon]
+    level = fight_stat(room, LV, 0)
+    new = level * level_factor(home, there, 0)
+
+    def factor(stat: int, advanced: int) -> float:
+        if stat == LV:
+            return level_factor(home, there, advanced)
+        if stat == VIT:   # HP: like the final bosses', so a mini boss doesn't outlast the dungeon's own
+            curve = final_boss_curve("VIT", advanced)
+            return curve[dungeon] / curve[room.dungeon]
+        return typical(stat, advanced, new) / typical(stat, advanced, level)
+
+    parts = []
+    for monster, count, *stats in room.parts:
+        parts.append((monster, count, *(
+            tuple(v * factor(s, a) if v else 0 for s, v in enumerate(stats[a])) for a in (0, 1))))
+    return replace(room, parts=tuple(parts))
 
 
 def fight_stat(room: SideRoom, stat: int, advanced: int) -> int:
@@ -211,11 +248,11 @@ def stat_factor(boss: SideRoom, place: SideRoom, stat: int, advanced: int) -> fl
     return there * min(max((own / at_home) ** 0.5, 0.8), 1.25) / own
 
 
-def scaled_stats(boss: SideRoom, place: SideRoom) -> dict[tuple[int, int], tuple[int, ...]]:
+def scaled_stats(boss: SideRoom, place: SideRoom, order: dict[str, str] = NO_ORDER) -> dict[tuple[int, int], tuple[int, ...]]:
     """{(monster, advanced): (ATK, DEX, INT, VIT, DEF, LV)}"""
     result = {}
     for advanced in (0, 1):
-        target = strength(place, advanced)
+        target = strength(place, advanced, order)
         if target == boss:   # at home (the dragon in Advanced): the game's own numbers
             factors = [1.0] * 6
         else:
@@ -228,17 +265,17 @@ def scaled_stats(boss: SideRoom, place: SideRoom) -> dict[tuple[int, int], tuple
     return result
 
 
-def side_scaling_entries(placement: dict[str, str]) -> dict[tuple[int, int], bytes]:
+def side_scaling_entries(placement: dict[str, str], order: dict[str, str] = NO_ORDER) -> dict[tuple[int, int], bytes]:
     """{(spawn group, member): scaling entry} for enemy_scaling.rom_writes."""
     entries = {}
     for place, name in placement.items():
-        if not scaled_here(place, name):
+        if not scaled_here(place, name, order):
             continue
         boss, slot = SIDE_BY_BOSS[name], SIDE_BY_BOSS[place]
-        stats = scaled_stats(boss, slot)
+        stats = scaled_stats(boss, slot, order)
         members = [monster for monster, count, *_ in boss.parts for _ in range(count)]   # group order, see the test
         for k, monster in enumerate(members):
-            spells = [scale_spells(monster, fight_stat(strength(slot, a), LV, 0), a) if monster in MONSTER_STATS else () for a in (0, 1)]
+            spells = [scale_spells(monster, fight_stat(strength(slot, a, order), LV, 0), a) if monster in MONSTER_STATS else () for a in (0, 1)]
             entries[boss.group, k] = raw_entry([(stats[monster, a], spells[a]) for a in (0, 1)])
     return entries
 
@@ -273,21 +310,21 @@ def clone_int_writes(factors: tuple[float, float]) -> list[tuple[int, bytes]]:
     return [(CLONE_INT_CALL, _bl(0x08000000 + CLONE_INT_CALL, at)), (CLONE_INT_CODE, code)]
 
 
-def side_scaling_writes(placement: dict[str, str]) -> list[tuple[int, bytes]]:
+def side_scaling_writes(placement: dict[str, str], order: dict[str, str] = NO_ORDER) -> list[tuple[int, bytes]]:
     """Scaling that isn't in a spawn entry: the clones' own numbers."""
     writes = []
     for place, name in placement.items():
-        if name != "Clones" or place == name:
+        if name != "Clones" or not scaled_here(place, name, order):
             continue
         boss, slot = SIDE_BY_BOSS[name], SIDE_BY_BOSS[place]
-        stats = scaled_stats(boss, slot)
+        stats = scaled_stats(boss, slot, order)
         for advanced, (bonus_at, register, level_at, level) in enumerate(CLONE_CODE):
             bonus = stats[boss.parts[0][0], advanced][VIT]
             shift = max(bonus.bit_length() - 8, 0)
             writes.append((bonus_at, struct.pack("<HH", 0x2000 | register << 8 | bonus >> shift,
                                                  shift << 6 | register << 3 | register)))
-            level = round(level * fight_stat(slot, LV, advanced) / fight_stat(boss, LV, advanced))
+            level = round(level * fight_stat(strength(slot, advanced, order), LV, advanced) / fight_stat(boss, LV, advanced))
             writes.append((level_at, bytes([min(max(level, 1), 255)])))
-        weapon = tuple(stat_factor(boss, strength(slot, a), ATK, a) for a in (0, 1))
+        weapon = tuple(stat_factor(boss, strength(slot, a, order), ATK, a) for a in (0, 1))
         writes += clone_atk_writes(weapon) + clone_int_writes(weapon)
     return writes

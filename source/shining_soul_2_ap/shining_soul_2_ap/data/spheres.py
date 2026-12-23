@@ -20,6 +20,14 @@ skill item plus a separate non-primary pool, it uses one flexible pool
 from dataclasses import dataclass, field
 
 
+MAX_LEVEL_PERCENT = 200   # of the option level_up_percentage
+
+
+def scaled_levels(levels: int, percent: int) -> int:
+    """That many levels from Level Ups at 100% -> at this level_up_percentage."""
+    return levels * percent // 100
+
+
 @dataclass
 class Sphere:
     number: int
@@ -38,9 +46,14 @@ class Sphere:
     filler_materials: list = field(default_factory=list)  # rare crafting-material filler for this sphere
     colosseum_rank_count: int = 0  # how many of the 10 progressive Colosseum items live in this sphere
 
-    def level_up_count(self) -> int:
+    def level_up_count(self, percent: int = 100) -> int:
+        """Levels this sphere's Level Ups give, with the option level_up_percentage."""
         start, end = self.level_up_range
-        return end - start + 1
+        return scaled_levels(end - 1, percent) - scaled_levels(start - 2, percent)
+
+    def levels_needed(self, percent: int = 100) -> int:
+        """Levels from Level Ups needed for entering. Scaled like the items, so logic stays the same."""
+        return max(0, scaled_levels(self.required_char_level - 1, percent))
 
 
 SPHERES: list[Sphere] = [

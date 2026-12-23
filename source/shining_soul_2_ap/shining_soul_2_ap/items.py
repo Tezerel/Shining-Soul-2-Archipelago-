@@ -76,7 +76,7 @@ def split_level_up_chunks(total_levels: int, denominations=(3, 2, 1)) -> list[in
     return chunks
 
 
-def build_level_up_items_for_sphere(sphere) -> list[ItemDef]:
+def build_level_up_items_for_sphere(sphere, percent: int = 100) -> list[ItemDef]:
     """Build this sphere's Level Up items as a mix of +1/+2/+3 chunks.
     Classified as PROGRESSION: rules.py gates every sphere past 1 on the
     summed value of these (required_char_level), and AP's logic only counts
@@ -89,7 +89,7 @@ def build_level_up_items_for_sphere(sphere) -> list[ItemDef]:
     before advancing to the next, character-level gating (see rules.py)
     must sum up collected chunk VALUES across all copies held, not just
     count how many Level Up items have been received."""
-    chunks = split_level_up_chunks(sphere.level_up_count())
+    chunks = split_level_up_chunks(sphere.level_up_count(percent))
     counts = {1: 0, 2: 0, 3: 0}
     for chunk in chunks:
         counts[chunk] += 1
@@ -282,7 +282,7 @@ def compute_group_location_counts(include_chests: bool, include_bosses: bool,
 def compute_sphere_filler_counts(class_name: str, primary_skill_name: str, bugged_skill_in_pool: bool,
                                   include_chests: bool, include_bosses: bool, include_quests: bool,
                                   include_colosseum: bool, optional_quests=None,
-                                  quest_regions=None, boss_shuffle=None) -> dict[int, int]:
+                                  quest_regions=None, boss_shuffle=None, level_percent: int = 100) -> dict[int, int]:
     """How many filler items each sphere needs, once every other item type
     (skill copies, Level Ups, Location Unlocks targeting that sphere,
     and Colosseum rank items) has claimed its share of that
@@ -301,7 +301,7 @@ def compute_sphere_filler_counts(class_name: str, primary_skill_name: str, bugge
     skill_items_by_sphere = build_skill_items_for_spheres(class_name, primary_skill_name, SPHERES, bugged_skill_in_pool)
     skill_counts = {s.number: sum(d.quantity for d in skill_items_by_sphere[s.number]) for s in SPHERES}
 
-    level_up_counts = {s.number: sum(d.quantity for d in build_level_up_items_for_sphere(s)) for s in SPHERES}
+    level_up_counts = {s.number: sum(d.quantity for d in build_level_up_items_for_sphere(s, level_percent)) for s in SPHERES}
 
     colosseum_counts = {
         s.number: (sum(d.quantity for d in build_colosseum_items_for_sphere(s)) if include_colosseum else 0)

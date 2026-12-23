@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game icons for the Shining Soul II tracker</title>
+<meta name="description" content="Give the Shining Soul II PopTracker pack the game's own icons, cut from your own ROM on your own computer.">
+<style>
+:root {
+  --ground: #eef1f6; --panel: #ffffff; --ink: #1b2436; --soft: #56627a; --line: #cfd7e4;
+  --accent: #a3301f; --accent-ink: #ffffff; --mark: #f6e6c4; --code: #f5f7fb; --focus: #1f5fbf;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --ground: #131926; --panel: #1c2434; --ink: #e8ecf5; --soft: #a3aec4; --line: #35405a;
+  --accent: #ef8b6f; --accent-ink: #1c1210; --mark: #463a20; --code: #161d2b; --focus: #8ab8ff;
+} }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+.page { max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; }
+h1 { font: 700 clamp(28px, 5vw, 40px)/1.15 Georgia, "Times New Roman", serif; margin: 0 0 8px; text-wrap: balance; }
+h2 { font: 700 22px/1.2 Georgia, "Times New Roman", serif; margin: 0 0 4px; }
+p { margin: 0 0 12px; max-width: 68ch; }
+a { color: var(--accent); }
+.lead, .hint, .why { color: var(--soft); }
+section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 20px; margin-bottom: 16px; }
+button { font: inherit; font-weight: 600; min-height: 44px; padding: 8px 18px; border-radius: 6px; border: 1px solid var(--accent);
+  background: var(--accent); color: var(--accent-ink); cursor: pointer; }
+button.plain { background: transparent; color: var(--accent); }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.note { background: var(--mark); border-radius: 6px; padding: 10px 12px; font-size: 15px; margin: 0 0 12px; }
+.error { color: var(--accent); font-weight: 600; margin: 6px 0 0; }
+[hidden] { display: none !important; }
+.pick { display: block; border: 2px dashed var(--soft); border-radius: 8px; padding: 28px 20px; text-align: center; cursor: pointer; }
+.pick.over { border-color: var(--accent); background: var(--code); }
+.pick:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.pick input { display: block; margin: 12px auto 0; font: inherit; max-width: 100%; }
+#icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 12px; margin-top: 16px; }
+figure { margin: 0; text-align: center; font-size: 13px; color: var(--soft); }
+figure canvas { width: 64px; height: 64px; image-rendering: pixelated; display: block; margin: 0 auto 4px; }
+.page { max-width: 760px; }
+code { font: 14px Consolas, "Cascadia Mono", monospace; overflow-wrap: anywhere; }
+ol { padding-left: 22px; } li { margin-bottom: 8px; max-width: 68ch; }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Game icons for the tracker</h1>
+  <p class="lead">The Shining Soul II tracker pack comes with drawn icons, because the game's art can't be shared. This page
+    cuts the real ones out of your own ROM. Your ROM stays on your computer: nothing is uploaded.</p>
+  <section>
+    <h2>1. Your ROM</h2>
+    <label class="pick" id="drop">Choose your Shining Soul II (USA) ROM, or drop it here. The original, not a patched one.
+      <input type="file" id="rom" accept=".gba"></label>
+    <p id="status" role="status"></p>
+    <div id="icons"></div>
+  </section>
+  <section>
+    <h2>2. The icons</h2>
+    <div class="buttons"><button type="button" id="download" disabled>Download the icons</button></div>
+    <ol>
+      <li>Close PopTracker.</li>
+      <li>Unpack the zip file into the folder <code>Documents\PopTracker</code>. Make that folder if it isn't there. You should
+        end up with <code>Documents\PopTracker\user-override\ss2_ap</code>. (If you use a portable PopTracker, unpack it next to
+        <code>poptracker.exe</code> instead.)</li>
+      <li>Start PopTracker and load the Shining Soul II pack.</li>
+    </ol>
+    <p class="hint">To go back to the drawn icons, delete the <code>ss2_ap</code> folder. Keep the icons to yourself: they are the game's art.</p>
+  </section>
+</div>
+<script>
+"use strict";
+const ICONS = __ICONS__;   // [file in the pack, label, [parts]]: a part = [ROM offset, palette offset, width, height, x, y]
+const ROM_SIZE = 0x1000000, ROM_CRC = 0x4038E282;
+const $ = id => document.getElementById(id);
+const TABLE = new Uint32Array(256).map((_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ n >>> 1 : n >>> 1; return n; });
+const crc32 = data => { let c = ~0; for (let i = 0; i < data.length; i++) c = TABLE[(c ^ data[i]) & 255] ^ c >>> 8; return ~c >>> 0; };
+let files = [];
+
+// 4 bits per pixel, 8x8 tiles in rows; colour 0 is transparent.
+function paint(ctx, rom, [at, pal, w, h, dx, dy]) {
+  const img = ctx.createImageData(w, h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const b = rom[at + ((y >> 3) * (w >> 3) + (x >> 3)) * 32 + (y & 7) * 4 + ((x & 7) >> 1)];
+    const c = x & 1 ? b >> 4 : b & 15;
+    if (!c) continue;
+    const v = rom[pal + 2 * c] | rom[pal + 2 * c + 1] << 8;
+    img.data.set([v & 31, v >> 5 & 31, v >> 10 & 31].map(n => n << 3 | n >> 2).concat(255), 4 * (y * w + x));
+  }
+  const layer = document.createElement("canvas"); layer.width = w; layer.height = h;
+  layer.getContext("2d").putImageData(img, 0, 0);
+  ctx.drawImage(layer, dx, dy);
+}
+
+function draw(rom, parts) {
+  const size = Math.max(...parts.map(p => Math.max(p[2] + p[4], p[3] + p[5])));
+  const small = document.createElement("canvas"); small.width = small.height = size;
+  for (const p of parts) paint(small.getContext("2d"), rom, p);
+  const out = document.createElement("canvas"); out.width = out.height = 64;
+  const ctx = out.getContext("2d");
+  ctx.fillStyle = "#2b3350"; ctx.beginPath(); ctx.roundRect(0, 0, 64, 64, 8); ctx.fill();
+  const big = size * Math.floor(64 / size), edge = (64 - big) / 2;
+  ctx.imageSmoothingEnabled = false; ctx.drawImage(small, edge, edge, big, big);
+  return out;
+}
+
+function zip(entries) {   // stored, not compressed: PNGs are already small
+  const text = new TextEncoder(), body = [], list = []; let at = 0;
+  const words = spec => { const b = new Uint8Array(spec.reduce((n, [s]) => n + s, 0)); let o = 0;
+    for (const [s, v] of spec) { for (let k = 0; k < s; k++) b[o + k] = v >>> 8 * k; o += s; } return b; };
+  for (const [name, data] of entries) {
+    const path = text.encode(name), same = [[2, 20], [2, 0], [2, 0], [2, 0], [2, 0x5B97], [4, crc32(data)], [4, data.length], [4, data.length], [2, path.length], [2, 0]];
+    list.push(words([[4, 0x02014B50], [2, 20], ...same, [2, 0], [2, 0], [2, 0], [4, 0], [4, at]]), path);
+    const head = words([[4, 0x04034B50], ...same]);
+    body.push(head, path, data); at += head.length + path.length + data.length;
+  }
+  const size = list.reduce((n, b) => n + b.length, 0);
+  return new Blob([...body, ...list, words([[4, 0x06054B50], [2, 0], [2, 0], [2, entries.length], [2, entries.length], [4, size], [4, at], [2, 0]])], {type: "application/zip"});
+}
+
+async function load(file) {
+  files = []; $("icons").textContent = ""; $("download").disabled = true;
+  if (!file) return;
+  const say = (text, bad) => { $("status").textContent = text; $("status").className = bad ? "error" : ""; };
+  if (file.size !== ROM_SIZE) return say("This isn't the original Shining Soul II (USA) ROM. It should be a .gba file of exactly 16 MB.", true);
+  const rom = new Uint8Array(await file.arrayBuffer());
+  if (crc32(rom) !== ROM_CRC) return say("This isn't the original Shining Soul II (USA) ROM. It may be a patched one or from another region.", true);
+  for (const [path, label, parts] of ICONS) {
+    const canvas = draw(rom, parts), box = document.createElement("figure");
+    box.append(canvas, label); $("icons").append(box);
+    const png = await new Promise(done => canvas.toBlob(done, "image/png"));
+    files.push(["user-override/ss2_ap/" + path, new Uint8Array(await png.arrayBuffer())]);
+  }
+  say(`Found all ${files.length} icons. Abilities without an icon in the game keep their drawn one.`);
+  $("download").disabled = false;
+}
+$("rom").addEventListener("change", e => load(e.target.files[0]));
+for (const [name, on] of [["dragover", true], ["dragleave", false], ["drop", false]])
+  $("drop").addEventListener(name, e => { e.preventDefault(); $("drop").classList.toggle("over", on); if (name === "drop") load(e.dataTransfer.files[0]); });
+$("download").addEventListener("click", () => {
+  const link = document.createElement("a"); link.href = URL.createObjectURL(zip(files)); link.download = "ss2_tracker_game_icons.zip";
+  link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+});
+</script>
+</body>
+</html>

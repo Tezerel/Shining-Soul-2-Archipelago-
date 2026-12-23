@@ -6,7 +6,8 @@ what stands there; both are named (location, room), counted from 1. The number
 of slots never changes, so every dungeon keeps its length.
 
  - First rooms and rooms with a quest or scene stay (data/rooms.py, kind).
- - The other ordinary rooms trade places across the ten dungeons. A pair of
+ - The other ordinary rooms trade places across the ten dungeons, and on request also
+   with those of four side areas (SIDE_AREAS). A pair of
    side-by-side rooms (a visit goes through one of them) trades with a pair.
  - Mini-boss arenas trade places with each other, and so do final boss arenas.
    Who fights there is up to the boss shuffle; without it, the dungeon's own boss.
@@ -25,15 +26,16 @@ import struct
 from collections import Counter
 
 from .boss_shuffle import OWN_ROOM, ROOM_BY_DUNGEON
-from .data.monster_stats import MONSTER_STATS
-from .data.rooms import CHEST_BASE, EXTRA_STATS, LOOT, NAMES, PAIRS, ROOMS
+from .data.rooms import CHEST_BASE, LOOT, NAMES, PAIRS, ROOMS
 from .data.spawn_groups import SPAWN_GROUPS
+from .dungeon_order import DUNGEON_LEVELS, LOCATION, level_factor, levels, place_number
 from .enemy_shuffle import CASTER_IDS, MIN_CASTER_SPOT_LEVEL, monster_id
 from .side_boss_shuffle import CHAOS_DRAGON, SIDE_BY_BOSS, transition
 
 Slot = tuple[int, int]
-SINGLES = [slot for slot, room in ROOMS.items() if room.kind == "room"]
-LOCATION = {name: loc for loc, name in NAMES.items()}
+SINGLES = [slot for slot, room in ROOMS.items() if room.kind == "room" and slot[0] <= 10]
+SIDE_SINGLES = [slot for slot, room in ROOMS.items() if room.kind == "room" and slot[0] > 10]
+SIDE_AREAS = [name for loc, name in NAMES.items() if loc > 10]
 MID_PLACES = [boss for boss, room in SIDE_BY_BOSS.items() if room.kind == "mid"]
 MAX_ENTRIES = 8   # a door block's size
 ENTRY = 0x24
@@ -69,8 +71,9 @@ CASTER_ROOMS = {(LOCATION[dungeon], area) for _g, dungeon, area, members in SPAW
 
 
 # --- the plan ---------------------------------------------------------------------
-def plan_rooms(rng: random.Random) -> dict[Slot, Slot]:
+def plan_rooms(rng: random.Random, side_areas: bool = False) -> dict[Slot, Slot]:
     """{slot: room} for every slot that can change (some keep their own room)."""
+    slots = SINGLES + SIDE_SINGLES if side_areas else SINGLES
     pairs = rng.sample(PAIRS, len(PAIRS))
     plan = {s: r for there, here in zip(PAIRS, pairs) for s, r in zip(there, here)}
     size = {slot: len(room.checks) for slot, room in ROOMS.items()}
@@ -79,15 +82,15 @@ def plan_rooms(rng: random.Random) -> dict[Slot, Slot]:
         off[slot[0]] += size[room] - size[slot]
     # A random order, then random swaps that don't make things worse, until every
     # dungeon has its own number of checks and no room is where it can't be.
-    order = rng.sample(SINGLES, len(SINGLES))
-    wrong = [not fits(r, s) for s, r in zip(SINGLES, order)]
-    for s, r in zip(SINGLES, order):
+    order = rng.sample(slots, len(slots))
+    wrong = [not fits(r, s) for s, r in zip(slots, order)]
+    for s, r in zip(slots, order):
         off[s[0]] += size[r] - size[s]
     for _ in range(200000):
         if not any(wrong) and not any(off.values()):
-            return plan | dict(zip(SINGLES, order))
-        i, j = rng.sample(range(len(SINGLES)), 2)
-        a, b = SINGLES[i], SINGLES[j]
+            return plan | dict(zip(slots, order))
+        i, j = rng.sample(range(len(slots)), 2)
+        a, b = slots[i], slots[j]
         change = size[order[j]] - size[order[i]]
         now = (not fits(order[j], a), not fits(order[i], b))
         worse = 4 * (sum(now) - wrong[i] - wrong[j])
@@ -131,43 +134,30 @@ def dungeon_now(rooms: dict[Slot, Slot]) -> dict[tuple[str, int], str]:
 
 
 # --- monster levels ---------------------------------------------------------------
-def _levels(word: int) -> tuple[int, int]:
-    i = monster_id(word)
-    return tuple(mode[0][5] for mode in (MONSTER_STATS.get(i) or EXTRA_STATS[i]))
-
-
-def _dungeon_levels() -> dict[int, list[tuple[float, int, int]]]:
-    """Per dungeon and mode: average, lowest and highest level in the rooms that move."""
-    seen: dict[int, list] = {loc: [] for loc in NAMES}
-    for _g, dungeon, area, members in SPAWN_GROUPS:
-        slot = (LOCATION.get(dungeon), area)
-        if slot in ROOMS and ROOMS[slot].kind in ("room", "pair"):
-            seen[slot[0]] += [_levels(word) for _off, word in members]
-    return {loc: [(sum(l) / len(l), min(l), max(l)) for l in zip(*levels)] for loc, levels in seen.items()}
-
-
-DUNGEON_LEVELS = _dungeon_levels()
-
-
-def spot_levels(rooms: dict[Slot, Slot]) -> dict[int, tuple[int, int]]:
+def spot_levels(rooms: dict[Slot, Slot], order: dict[str, str]) -> dict[int, tuple[int, int]]:
     """{ROM offset of a spawn member's species: (Normal, Advanced) level} in rooms that
-    are in another dungeon. A spot that was above its old dungeon's average is above the
-    new one's by the same factor, within the levels found there."""
-    home = {room: slot for slot, room in rooms.items() if slot[0] != room[0]}
+    are in another dungeon, or whose dungeon takes another's place (dungeon_order.py).
+    A spot that was above its old dungeon's average is above the new one's by the same
+    factor, within the levels found there."""
+    home = {room: slot for slot, room in rooms.items()}
     out = {}
     for _g, dungeon, area, members in SPAWN_GROUPS:
         room = (LOCATION.get(dungeon), area)
-        if room not in home:
+        if room not in ROOMS or ROOMS[room].kind in ("mid", "final"):
+            continue   # bosses: boss_shuffle, side_boss_shuffle
+        place = place_number(order, home.get(room, room)[0])
+        if place == room[0]:
             continue
         for off, word in members:
-            levels = []
-            for mode, level in enumerate(_levels(word)):
-                average, low, high = DUNGEON_LEVELS[home[room][0]][mode]
-                level = round(level * average / DUNGEON_LEVELS[room[0]][mode][0])
-                levels.append(min(max(level, low), high))
+            if levels(word) is None:
+                continue
+            new = []
+            for mode, level in enumerate(levels(word)):
+                _average, low, high = DUNGEON_LEVELS[place][mode]
+                new.append(min(max(round(level * level_factor(room[0], place, mode)), low), high))
             if monster_id(word) in CASTER_IDS:
-                levels[0] = max(levels[0], MIN_CASTER_SPOT_LEVEL)
-            out[off] = tuple(levels)
+                new[0] = max(new[0], MIN_CASTER_SPOT_LEVEL)
+            out[off] = tuple(new)
     return out
 
 
@@ -215,10 +205,34 @@ def room_rom_writes(rooms: dict[Slot, Slot], mid_arenas: dict[str, str]) -> list
             continue
         for (offset, _old), (_offset, value) in zip(ROOMS[slot].cells, ROOMS[room].cells):
             writes.append((offset, struct.pack("<I", value)))
-        if slot[0] != room[0]:
-            writes += [(group + 0x32, struct.pack("<H", LOOT[slot[0]])) for group in ROOMS[room].groups]
-            writes += [(offset, struct.pack("<H", CHEST_BASE[slot[0]] + tier)) for offset, tier in ROOMS[room].chests]
     return writes
+
+
+def loot_writes(rooms: dict[Slot, Slot], mid_arenas: dict[str, str], final_arenas: dict[str, str],
+                order: dict[str, str]) -> list[tuple[int, bytes]]:
+    """What monsters and chests drop, and how tough the chests are, goes by the dungeon a
+    room is in and by that dungeon's place. (Bosses' own drops: boss_shuffle, side_boss_shuffle.)"""
+    arenas = {_place(p): _place(a) for p, a in mid_arenas.items()}
+    arenas |= {_final(d): _final(a) for d, a in final_arenas.items()}
+    writes = []
+    for slot in ROOMS:
+        boss_room = ROOMS[slot].kind in ("mid", "final")
+        room = (arenas if boss_room else rooms).get(slot, slot)
+        place = place_number(order, slot[0])
+        if place != room[0]:
+            if not boss_room:
+                writes += [(group + 0x32, struct.pack("<H", LOOT[place])) for group in ROOMS[room].groups]
+            writes += [(offset, struct.pack("<H", CHEST_BASE[place] + tier)) for offset, tier in ROOMS[room].chests]
+    return writes
+
+
+def _place(mid: str) -> Slot:
+    location, area = SIDE_BY_BOSS[mid].place
+    return location, area + 1
+
+
+def _final(dungeon: str) -> Slot:
+    return next(slot for slot, room in ROOMS.items() if slot[0] == LOCATION[dungeon] and room.kind == "final")
 
 
 def visual_rows(rooms: dict[Slot, Slot], mid_arenas: dict[str, str]) -> list[tuple[int, int, int, int]]:
@@ -231,6 +245,8 @@ def spoiler_lines(rooms: dict[Slot, Slot], mid_arenas: dict[str, str], final_are
     lines = []
     arena = {SIDE_BY_BOSS[p].place: SIDE_BY_BOSS[a] for p, a in mid_arenas.items()}
     for loc, name in NAMES.items():
+        if not any(slot[0] == loc for slot in rooms):
+            continue
         lines.append(f"{name}:")
         for slot in (s for s in ROOMS if s[0] == loc):
             room = rooms.get(slot, slot)

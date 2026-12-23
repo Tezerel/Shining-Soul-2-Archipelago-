@@ -6,6 +6,7 @@ see the project notes for rationale. Defaults are chosen to match what was
 agreed as the "sane default" experience.
 """
 from dataclasses import dataclass
+from .data.spheres import MAX_LEVEL_PERCENT
 from Options import Toggle, DefaultOnToggle, Choice, DeathLink, PerGameCommonOptions, Range
 
 
@@ -78,10 +79,11 @@ class IncludeColosseumLocations(Toggle):
 
 
 class SkillFixes(DefaultOnToggle):
-    """Fix the two class skills that are broken in the original game, and put
-    them in the item pool: the Warrior's Counter (extra damage when you catch
-    a monster at the right moment) and the Brawler's Evade (5% chance per
-    level to dodge a melee hit).
+    """Fix the class skills that are broken in the original game. The
+    Warrior's Counter (extra damage when you catch a monster at the right
+    moment) and the Brawler's Evade (5% chance per level to dodge a melee hit)
+    go in the item pool. The Dragonute's Magic Res also protects from the
+    fire and dark blasts of some bosses, which it ignored before.
 
     Needs a patched ROM: the seed comes with a .apss2 patch to open with the
     Archipelago Launcher. With this and all three shuffles off, no patch
@@ -124,6 +126,23 @@ class ExpFarm(Toggle):
     """
     display_name = "EXP Farm"
     default = False
+
+
+class LevelUpPercentage(Range):
+    """The difficulty: how many levels the Level Up items give in total, in
+    percent of the usual amount. Monsters stay the same.
+
+    100: 49 levels by the end, 98 with the Advanced goal. You arrive at about
+    level 15, 25 and 35 in the second, third and fourth group of dungeons.
+    150: easier, about level 21, 36 and 51 there. 200: much easier.
+    75: harder, about level 11, 19 and 26 there. 50: much harder.
+
+    More levels take more items, so there is less filler. The logic expects
+    the higher or lower levels, so you can't get stuck either way."""
+    display_name = "Level Up Percentage"
+    range_start = 50
+    range_end = MAX_LEVEL_PERCENT
+    default = 100
 
 
 class ZaviCardQuest(Toggle):
@@ -219,13 +238,17 @@ class BossScaling(DefaultOnToggle):
     display_name = "Boss Scaling"
 
 
-class RoomShuffle(Toggle):
-    """Shuffle the rooms of the ten main dungeons (needs a patched ROM: the seed
-    comes with a .apss2 patch). Works with or without Enemy Shuffle and Boss
-    Shuffle.
+class RoomShuffle(Choice):
+    """Shuffle the rooms of the dungeons (needs a patched ROM: the seed comes
+    with a .apss2 patch). Works with or without Enemy Shuffle and Boss Shuffle.
+
+    Off: every room is in its own dungeon.
+    Main Dungeons: the rooms of the ten main dungeons are mixed.
+    With Side Areas: Grandma Colita's Well, the Unknown Derelict, the Forgotten
+    Dungeon and the Ancient Ruins of Heroes join in.
 
     Every dungeon keeps its first room, its number of rooms and its number of
-    chest checks; the rooms in between come from all ten dungeons. Monsters are
+    chest checks; the rooms in between come from all of them. Monsters are
     always scaled to the dungeon their room is in now, and drop what is usual
     there. A chest keeps its name: "Chaos Castle Area 3 - Bronze Chest 1" can be
     in Goblin Fort. The tracker shows each chest in the dungeon it is in.
@@ -233,8 +256,27 @@ class RoomShuffle(Toggle):
     Mini bosses and final bosses are fought in another mini boss's or final
     boss's arena, at the usual place in the dungeon. Kraken, Dark Angel and the
     Holy Guardian of Fire keep their own arena. Rooms with a quest or a story
-    scene stay where they are, and side areas are not part of this."""
+    scene stay where they are."""
     display_name = "Room Shuffle"
+    option_off = 0
+    option_main_dungeons = 1
+    option_with_side_areas = 2
+    alias_true = 1
+    alias_false = 0
+    default = 0
+
+
+class DungeonOrderShuffle(Toggle):
+    """Shuffle which main dungeon comes when (needs a patched ROM: the seed comes
+    with a .apss2 patch). Works with or without the other shuffles.
+
+    Goblin Fort stays first and Chaos Castle last; the eight dungeons between
+    them trade places. A dungeon in an early place has weak monsters and bosses
+    and cheap loot, one in a late place strong ones, always. The logic goes by the
+    new order. The client's window lists it when you connect.
+
+    Side areas and the Colosseum stay as they are. Turned off with the short goal."""
+    display_name = "Dungeon Order Shuffle"
     default = False
 
 
@@ -312,6 +354,7 @@ class ShiningSoul2Options(PerGameCommonOptions):
     warrior_counter_in_pool: WarriorCounterInPool
     brawler_evade_in_pool: BrawlerEvadeInPool
     exp_farm: ExpFarm
+    level_up_percentage: LevelUpPercentage
     zavi_card_quest: ZaviCardQuest
     klantol_times_quest: KlantolTimesQuest
     collect_all_monster_cards: CollectAllMonsterCards
@@ -320,6 +363,7 @@ class ShiningSoul2Options(PerGameCommonOptions):
     boss_shuffle: BossShuffle
     boss_scaling: BossScaling
     room_shuffle: RoomShuffle
+    dungeon_order_shuffle: DungeonOrderShuffle
     death_link: ShiningSoul2DeathLink
     goal: Goal
     trap_percentage: TrapPercentage

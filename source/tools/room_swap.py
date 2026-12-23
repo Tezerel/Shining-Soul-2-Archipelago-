@@ -10,14 +10,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from list_room_objects import NAMES, R, ROOT, objects, table, tier, u16, u32
 from room_graph import blocks
 
-SPAWN_TABLES = (0x5061CC, 0x5061EC, 0x506214, 0x506250, 0x506284, 0x5062BC, 0x506300, 0x506334, 0x50637C, 0x5063C0)
+SPAWN_TABLES = dict(enumerate((0x5061CC, 0x5061EC, 0x506214, 0x506250, 0x506284, 0x5062BC, 0x506300, 0x506334, 0x50637C, 0x5063C0), 1)) | {18: 0x50647C, 20: 0x5064A8, 22: 0x5064E4, 23: 0x5064FC}
 CHESTS = ("bronze", "silver", "gold", "purple")
 
 
 def cells(loc, area):
     """ROM offsets of the slot's map, descriptor, spawn list and event entries (area 0-based)."""
     return (0x48553C + loc * 0x74 + 0x10 + 4 * area, table(loc) + 4 * area,
-            SPAWN_TABLES[loc - 1] + 4 * area, 0x5058D0 + (loc - 1) * 0x64 + 4 * area)
+            SPAWN_TABLES[loc] + 4 * area, 0x5058D0 + (loc - 1) * 0x64 + 4 * area)
 
 
 def doors(loc, area):

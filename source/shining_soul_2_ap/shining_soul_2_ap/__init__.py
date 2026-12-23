@@ -33,6 +33,7 @@ from .data.spheres import DUNGEON_TO_SPHERE
 from .boss_shuffle import OWN_ROOM, ROOM_BY_DUNGEON, plan_arenas, plan_boss_shuffle
 from .side_boss_shuffle import SIDE_BY_BOSS, plan_side_bosses
 from .enemy_shuffle import plan_shuffle, species_placement
+from .dungeon_order import in_play_order, plan_order, sphere_number
 from .room_shuffle import (check_regions, dungeon_now, moved, plan_final_arenas, plan_mid_arenas, plan_rooms,
                            spoiler_lines, spot_levels)
 from .rom import ShiningSoul2Settings, write_patch, PATCH_SUFFIX
@@ -136,7 +137,13 @@ class ShiningSoul2World(World):
                     getattr(self.options, name).value = 0
         # {slot: room} of the room shuffle, empty when off (room_shuffle.py). Before the
         # enemy shuffle: a spot's level depends on where its room is.
-        self.rooms = plan_rooms(self.random) if self.options.room_shuffle else {}
+        self.rooms = plan_rooms(self.random, self.options.room_shuffle == "with_side_areas") if self.options.room_shuffle else {}
+        # {main dungeon: the one whose place it takes}, empty when off (dungeon_order.py).
+        if self.options.dungeon_order_shuffle and self.short_goal():
+            logging.warning(f"Shining Soul 2 ({self.player_name}): dungeon_order_shuffle is turned off, "
+                            f"because the short goal only has the first three dungeons.")
+            self.options.dungeon_order_shuffle.value = 0
+        self.dungeon_order = plan_order(self.random) if self.options.dungeon_order_shuffle else {}
         self.plan_enemy_shuffle()
         # {dungeon: home dungeon of its final boss}, empty when off. No logic
         # changes: a dungeon's boss checks stay with the dungeon.
@@ -251,7 +258,7 @@ class ShiningSoul2World(World):
             bugged_skill_in_pool=self.bugged_skill_in_pool(), random=self.random,
         )
         self.level_up_items_by_sphere = {
-            sphere.number: build_level_up_items_for_sphere(sphere) for sphere in spheres
+            sphere.number: build_level_up_items_for_sphere(sphere, self.level_percent()) for sphere in spheres
         }
         for sphere_defs in self.skill_items_by_sphere.values():
             item_defs += _register(sphere_defs)
@@ -287,6 +294,7 @@ class ShiningSoul2World(World):
             optional_quests=self.enabled_quest_groups(),
             quest_regions=self.quest_regions,
             boss_shuffle=bool(self.options.boss_shuffle),
+            level_percent=self.level_percent(),
         )
         if self.short_goal():   # one sphere: everything that isn't taken yet
             filler_counts = {1: len(self.seed_locations()) - sum(d.quantity for d in item_defs)}
@@ -302,6 +310,9 @@ class ShiningSoul2World(World):
         for item_def in item_defs:
             for _ in range(item_def.quantity):
                 self.multiworld.itempool.append(self.create_item(item_def.name))
+
+    def level_percent(self) -> int:
+        return self.options.level_up_percentage.value
 
     def advanced_filler_counts(self) -> dict[int, int]:
         """Filler per Advanced sphere (5-8): its locations, less the items that
@@ -365,19 +376,19 @@ class ShiningSoul2World(World):
         dungeon its monster spawns in, and Collect All Monster Cards needs one
         area per species."""
         mode = {2: "shuffle", 3: "randomizer", 4: "group"}.get(self.options.enemy_shuffle.value)
-        # With the room shuffle monsters are always scaled: a late room can come early.
-        self.spot_levels = spot_levels(self.rooms)
+        # With the room or dungeon order shuffle monsters are always scaled: a late room can come early.
+        self.spot_levels = spot_levels(self.rooms, self.dungeon_order)
         self.enemy_changes = plan_shuffle(mode, self.random, self.scale_enemies(), self.spot_levels) if mode else {}
         self.quest_regions = check_regions(self.rooms)   # chests in rooms that are in another dungeon now
         self.card_areas = None
         self.zavi_areas = None
-        if not mode and not self.rooms:
+        if not mode and not self.rooms and not self.dungeon_order:
             return
         where = species_placement(self.enemy_changes, dungeon_now(self.rooms))
         order = {d.name: i for i, d in enumerate(DUNGEONS)}
 
         def rank(a):
-            return DUNGEON_TO_SPHERE.get(a, 99), order.get(a, 99)
+            return sphere_number(self.dungeon_order, a) or 99, order.get(a, 99)
         # Zavi's steps are sequential, so a step's location must not sit in an
         # earlier sphere than the step before it (the sphere fill would put an
         # early item behind a late requirement; found by the stress test).
@@ -402,7 +413,7 @@ class ShiningSoul2World(World):
         self.card_areas = [sorted(a) for a in where.values() if a]
 
     def scale_enemies(self) -> bool:
-        return bool(self.options.enemy_scaling or self.rooms)
+        return bool(self.options.enemy_scaling or self.rooms or self.dungeon_order)
 
     def bugged_skill_in_pool(self) -> bool:
         """Whether the chosen class's bugged skill (Warrior Counter, Brawler
@@ -440,6 +451,11 @@ class ShiningSoul2World(World):
             # False: Level Up items are direct grants; True: they raise a
             # level cap the player farms up to (see client.py gap #5).
             "exp_farm": bool(self.options.exp_farm),
+            # For the tracker: the levels a dungeon asks for grow with the Level Ups.
+            "level_percent": self.level_percent(),
+            # The main dungeons from first to last, and each one's sphere (for the tracker). Empty: the usual order.
+            "dungeon_order": in_play_order(self.dungeon_order),
+            "dungeon_spheres": {d: sphere_number(self.dungeon_order, d) for d in self.dungeon_order},
             "goal": self.options.goal.current_key,
             "death_link": bool(self.options.death_link),
             "on_screen_messages": bool(self.options.on_screen_messages),
@@ -483,13 +499,17 @@ class ShiningSoul2World(World):
             spoiler_handle.write(f"\nMid-dungeon and side-area bosses ({self.player_name}):\n\n")
             for place, boss in self.side_placement.items():
                 spoiler_handle.write(f"{SIDE_BY_BOSS[place].dungeon}, instead of {place}: {boss}\n")
+        if self.dungeon_order:
+            spoiler_handle.write(f"\n\nDungeon order ({self.player_name}):\n\n")
+            for number, dungeon in enumerate(in_play_order(self.dungeon_order), 1):
+                spoiler_handle.write(f"{number}: {dungeon}\n")
         if self.rooms:
             spoiler_handle.write(f"\n\nRooms ({self.player_name}):\n\n")
             spoiler_handle.write("\n".join(spoiler_lines(self.rooms, self.mid_arenas, self.final_arenas)) + "\n")
 
     def generate_output(self, output_directory: str) -> None:
         """Only seeds that change the ROM (skill fixes, enemy, boss or room shuffle) get a .apss2."""
-        if not (self.enemy_changes or self.boss_placement or self.rooms or self.options.skill_fixes):
+        if not (self.enemy_changes or self.boss_placement or self.rooms or self.dungeon_order or self.options.skill_fixes):
             return
         import os
         path = os.path.join(output_directory, f"{self.multiworld.get_out_file_name_base(self.player)}{PATCH_SUFFIX}")

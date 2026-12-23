@@ -85,6 +85,7 @@ class ShiningSoul2Client(BizHawkClient):
         self.filler_requested = False
         self.warned_class = False
         self.checked_patch = False
+        self.order_told = None
         self.warned_bag = False
         self.deaths = L.DeathLinkState()
         self.death_seen: float | None = None   # time of the last linked death we know; None = not joined yet
@@ -133,6 +134,7 @@ class ShiningSoul2Client(BizHawkClient):
             self.death_seen = None
             self.warned_class = False
             self.checked_patch = False
+            self.order_told = None
             self.items_shown = None
             self.shown_requested = False
             self.unlocks_held = False
@@ -232,6 +234,10 @@ class ShiningSoul2Client(BizHawkClient):
         mem = L.Mem({a: d for (a, _n), d in zip(L.READ_BLOCKS, data)})
         if online:
             await self._check_patch(ctx)
+            order = ctx.slot_data.get("dungeon_order")
+            if order and order != self.order_told:
+                self.order_told = order
+                logger.info("Dungeon order: " + ", ".join(f"{n} {d}" for n, d in enumerate(order, 1)))
         if online:  # always: the seed's items only fit its own class, picked or rolled
             pick = L.new_game_class_writes(mem, int(ctx.slot_data["class_id"]))
             if pick:

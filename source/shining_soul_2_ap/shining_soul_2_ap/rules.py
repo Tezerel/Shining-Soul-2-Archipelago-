@@ -36,6 +36,7 @@ API, which isn't testable in this sandbox.
 from .items import (location_unlock_item_name, advanced_location_unlock_item_name, skill_item_name,
                     total_levels_from_state)
 from .data.dungeons import DUNGEONS
+from .dungeon_order import STORY, sphere_number
 from .data.spheres import SPHERES, ADVANCED_SPHERES, DUNGEON_TO_SPHERE, SHORT_GOAL_DUNGEON, ADV_PREFIX
 
 EVENT_ITEM_PREFIX = "Cleared: "
@@ -101,8 +102,9 @@ def place_dungeon_cleared_events(world, player: int):
         event_location.place_locked_item(event_item)
 
 
-def _sphere_for(dungeon_name: str):
-    sphere_num = DUNGEON_TO_SPHERE.get(dungeon_name)
+def _sphere_for(dungeon_name: str, order=None):
+    """order: dungeon_order.py, when the seed's own order counts."""
+    sphere_num = sphere_number(order or {}, dungeon_name)
     if sphere_num is None:
         return None
     return next(s for s in SPHERES + ADVANCED_SPHERES if s.number == sphere_num)
@@ -134,7 +136,7 @@ def set_sphere_gating_rules(world, player: int, class_name: str, primary_skill_n
     primary_item = skill_item_name(class_name, primary_skill_name)
 
     for region_name, _dungeon in seed_regions(world):
-        sphere = _sphere_for(region_name)
+        sphere = _sphere_for(region_name, world.dungeon_order)
         if sphere is None:
             continue
 
@@ -143,12 +145,13 @@ def set_sphere_gating_rules(world, player: int, class_name: str, primary_skill_n
 
         # The precollected level-1 copy counts in state, so level N = N copies.
         primary_copies_needed = max(0, sphere.required_primary_level)
-        char_level_needed = max(0, sphere.required_char_level - 1)
+        char_level_needed = sphere.levels_needed(world.level_percent())
         same_mode = ADVANCED_SPHERES if sphere in ADVANCED_SPHERES else SPHERES
+        # Which dungeons are the earlier ones goes by the seed's order.
         prior_mandatory_events = [
             cleared_event_name(name)
-            for s in same_mode if s.number < sphere.number
-            for name in s.mandatory_dungeons
+            for s in same_mode for name in s.mandatory_dungeons
+            if sphere_number(world.dungeon_order, name) < sphere.number
         ]
 
         def rule(state, prev=existing_rule, item=primary_item, plevel=primary_copies_needed,
@@ -180,7 +183,8 @@ def set_final_battle_rule(world, player: int):
 
 def _final_battle_rule(world, player: int, sphere4):
     prefix = ADV_PREFIX if sphere4 in ADVANCED_SPHERES else ""
-    required_events = [cleared_event_name(name) for name in sphere4.mandatory_dungeons]
+    required_events = [cleared_event_name(name) for name in (prefix + d for d in STORY)
+                       if sphere_number(world.dungeon_order, name) == sphere4.number]
     entrance = world.multiworld.get_entrance(f"To {prefix}{LAST_BATTLE}", player)
     existing_rule = entrance.access_rule
 
@@ -220,9 +224,9 @@ def set_colosseum_rules(world, player: int, include_colosseum: bool, class_name:
         for rank in (n for n in range(1, 11) if prefix + colosseum_location_name(n) in here):
             location = world.multiworld.get_location(prefix + colosseum_location_name(rank), player)
             sphere = colosseum_rank_sphere(rank, bool(prefix))
-            location.access_rule = lambda state, r=rank, p=player, s=sphere, i=item: (
+            location.access_rule = lambda state, r=rank, p=player, s=sphere, i=item, levels=sphere.levels_needed(world.level_percent()): (
                 state.has(i, p, r) and state.has(primary_item, p, s.required_primary_level)
-                and total_levels_from_state(state, p) >= s.required_char_level - 1)
+                and total_levels_from_state(state, p) >= levels)
 
 
 VICTORY_EVENT_NAME = "Victory"
@@ -245,9 +249,10 @@ def set_win_condition(world, player: int):
         primary = skill_item_name(world.chosen_class, world.primary_skill_name)
         region = world.multiworld.get_region(SHORT_GOAL_DUNGEON, player)
         victory = Location(player, f"{SHORT_GOAL_DUNGEON} - Goal (event)", None, region)
+        levels = after.levels_needed(world.level_percent())
         victory.access_rule = lambda state, p=player: (
             state.has(primary, p, after.required_primary_level)
-            and total_levels_from_state(state, p) >= after.required_char_level - 1)
+            and total_levels_from_state(state, p) >= levels)
         region.locations.append(victory)
         victory.place_locked_item(Item(VICTORY_EVENT_NAME, APItemClassification.progression, None, player))
         world.multiworld.completion_condition[player] = lambda state: state.has(VICTORY_EVENT_NAME, player)

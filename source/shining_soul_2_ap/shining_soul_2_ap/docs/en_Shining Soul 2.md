@@ -98,6 +98,8 @@ repairs them and puts them in the item pool:
 
 - **Counter:** hitting a monster just as it starts its own attack does more damage.
 - **Evade:** each level gives a 5% chance to dodge a melee hit. It doesn't help against spells and projectiles.
+- **Magic Res** (Dragonute) works in the original game, except against the blasts of some bosses, like the Chaos
+  Dragon's fire. With Skill Fixes it protects you from those too.
 
 The fixes are by [RandomNelly](https://github.com/RandomNelly/Shining-Soul-2-Mods), and the original Counter fix is by
 聆听红蓝. With Skill Fixes off, both skills stay out of the pool. **Warrior Counter Skill In Pool** and **Brawler Evade
@@ -151,6 +153,10 @@ started with, and your character, at these levels:
 
 It also expects you to finish the main dungeons of the earlier rows first. You're free to try sooner.
 
+**Level Up Percentage** (50 to 200) sets the difficulty: how many levels the Level Up items give in total. The levels in
+these tables go up or down with it, but the monsters stay the same. At 150 it's about 21, 36 and 51 instead of 15, 25 and
+35. At 75 it's 11, 19 and 26.
+
 With the Advanced Chaos goal, Advanced mode has the same rows, once Chaos in Normal mode is beaten:
 
 | Advanced dungeons | Main skill | Level |
@@ -183,8 +189,9 @@ With either randomizer, the Zavi Card Quest and Collect All Monster Cards are tu
 
 Yes, with Room Shuffle. It's off by default, needs a patched ROM too, and works with or without the other shuffles.
 
-- The rooms of the ten main dungeons are mixed, so Goblin Fort's second room can be from Chaos Castle. Side areas don't
-  change.
+- **Main Dungeons:** the rooms of the ten main dungeons are mixed, so Goblin Fort's second room can be from Chaos Castle.
+- **With Side Areas:** Grandma Colita's Well, the Unknown Derelict, the Forgotten Dungeon and the Ancient Ruins of Heroes
+  join in. The other side areas don't change.
 - Each dungeon keeps its first room, its number of rooms and its number of chest checks.
 - Rooms with a quest or a story scene stay where they are. Princess Camille is still in Wizari's Palace.
 - Monsters, their drops and the chests fit the dungeon you are in, not the one the room is from. This is always on with
@@ -193,6 +200,18 @@ Yes, with Room Shuffle. It's off by default, needs a patched ROM too, and works 
   Shuffle it's still the dungeon's own boss. Kraken, Dark Angel and the Holy Guardian of Fire keep their own arena.
 - **A chest keeps its name wherever its room goes.** "Chaos Castle Area 3 - Bronze Chest 1" can be in Goblin Fort. The
   tracker shows it in the dungeon where it is now, and the spoiler log lists every room.
+
+## Can the order of the dungeons be shuffled?
+
+Yes, with Dungeon Order Shuffle. It's off by default, needs a patched ROM too, and works with or without the other shuffles.
+
+- Goblin Fort stays first and Chaos Castle last. The eight main dungeons between them trade places, so Demons' Tower can
+  come second.
+- Monsters, bosses, drops and chests fit the new place: a dungeon that comes early is easy there. This is always on with
+  Dungeon Order Shuffle, whatever the scaling options say.
+- The table under "When should I go where?" is for the usual order. Yours is in the client's window when you connect, the
+  tracker goes by it, and the spoiler log has it too.
+- Side areas, the Colosseum and Chaos stay as they are. The short goal turns it off.
 
 Large monsters (the dragons, the giants, the Titan and the Yeti King) only trade places with each other. The monsters
 you must beat to open a room's exit can be swapped too: the exit still opens once whatever stands in their place is
