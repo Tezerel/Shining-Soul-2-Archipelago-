@@ -43,7 +43,7 @@ CLONE_CODE = ((0xAE3AC, 4, 0xADD34, 40), (0xAE37A, 3, 0xADD1C, 85))
 # CLONE_ATK_CODE instead, which scales the weapon's part. The mages' clones use spells:
 # damage follows the square root of INT + 15 (INT copied from the player), so a call
 # that comes once, after the copying, goes to CLONE_INT_CODE.
-CLONE_ATK_CALL, CLONE_ATK_CODE = 0xAE436, 0x33B740   # unused space, after shadow_fix.py's
+CLONE_ATK_CALL, CLONE_ATK_CODE = 0xAE436, 0x33B640   # unused space, before shadow_fix.py's; until 0.1.9 it was on top of skill_fixes.py's Evade code
 CLONE_INT_CALL, CLONE_INT_CODE = 0xAE3C6, 0x33B6C0
 SET_ATK, IS_ADVANCED, AFTER_COPY = 0x0801C52C, 0x0800C814, 0x08068168
 NEARBY = ((-4, 3), (4, 3), (-4, -3), (4, -3))   # spots for helpers around an arena's main spot
@@ -66,6 +66,18 @@ def plan_side_bosses(rng) -> dict[str, str]:
     bosses = list(places)
     rng.shuffle(bosses)
     return dict(zip(places, bosses))
+
+
+def transition(room: int, slot: int) -> int | None:
+    """An exit's transition word: how it looks and works comes from the room, what
+    comes next (low digit: 0 the final boss, 1 a room, 4 a mini boss or scene) from
+    the slot. None: the game has no such exit (a tombstone exit before a final boss)."""
+    kind = {0: 0, 1: 1, 4: 4, 8: 0, 9: 1, 0xC: 4, 0xA: 1, 0xE: 4}[slot & 0xF]
+    if room & 0xF in (0xA, 0xE):
+        if not kind:
+            return None
+        return slot & 0xFF00 | room & 0xF0 | (0xA if kind == 1 else 0xE)
+    return slot & 0xFF00 | room & 0xF0 | kind | room & 8
 
 
 # --- rooms ----------------------------------------------------------------------------
@@ -102,7 +114,9 @@ def member_spots(boss: SideRoom, place: SideRoom) -> tuple[tuple[int, int], ...]
     return tuple(spots[:len(boss.spots)])
 
 
-def room_writes(place: SideRoom, boss: SideRoom) -> list[tuple[int, bytes]]:
+def room_writes(place: SideRoom, boss: SideRoom, arena: SideRoom) -> list[tuple[int, bytes]]:
+    """A boss in a place. arena: the room it fights in, the place's own unless the
+    room shuffle moved another mid place's arena there."""
     spawn_entry, event_entry = (offset for offset, _old in place.entries[2:])
     if boss.kind == "mob":
         script = place.corridor_script if place.kind == "mid" else SIDE_SCRIPT
@@ -120,25 +134,36 @@ def room_writes(place: SideRoom, boss: SideRoom) -> list[tuple[int, bytes]]:
             # as an ordinary monster (looking like an Orc). So: an empty list.
             spawn_list = boss.entries[2][1]   # [group, 0]
             values.append((spawn_list & 0x1FFFFFF, spawn_list + 4))
-    for offset, _target, _kind in place.exits:   # one block per entrance
+    for offset, _target, word in arena.exits:   # one block per entrance
         values.append((offset + 0x14, script))
-    writes.append((boss.group, struct.pack("<4H", *place.zone)))
-    for k, spot in enumerate(member_spots(boss, place)):
+        if arena != place:   # leads where the place leads (room_shuffle.transition)
+            _offset, target, there = place.exits[0]
+            writes.append((offset, struct.pack("<2H", target, transition(word, there))))
+    if arena != place:
+        values += [(old[0], new[1]) for old, new in zip(place.entries[:2], arena.entries[:2])]
+    writes.append((boss.group, struct.pack("<4H", *arena.zone)))
+    for k, spot in enumerate(member_spots(boss, arena)):
         writes.append((boss.group + 10 + 8 * k, struct.pack("<HH", *spot)))
     return writes + [(offset, struct.pack("<I", value)) for offset, value in values]
 
 
-def side_rom_writes(placement: dict[str, str]) -> list[tuple[int, bytes]]:
-    writes = list(SKIP_EGG_ROOM)
+def side_rom_writes(placement: dict[str, str], arenas: dict[str, str] | None = None) -> list[tuple[int, bytes]]:
+    """arenas: {place: place whose arena it has}, from the room shuffle."""
+    writes = []
+    # Without the dragon in the pool (boss shuffle off) the egg room stays. Until 0.1.9
+    # every patched seed skipped it.
+    if CHAOS_DRAGON in placement:
+        writes += SKIP_EGG_ROOM
     # The dragon's own script runs at home and in other mid places; in a side area
     # side_place_script is written over it.
     dragon_place = next((place for place, boss in placement.items() if boss == CHAOS_DRAGON), CHAOS_DRAGON)
-    if SIDE_BY_BOSS[dragon_place].kind == "mid":
+    if CHAOS_DRAGON in placement and SIDE_BY_BOSS[dragon_place].kind == "mid":
         writes += DRAGON_SCRIPT_FIXES
     for place, boss in placement.items():
-        if place == boss:
+        arena = (arenas or {}).get(place, place)
+        if place == boss == arena:
             continue
-        writes += room_writes(SIDE_BY_BOSS[place], SIDE_BY_BOSS[boss])
+        writes += room_writes(SIDE_BY_BOSS[place], SIDE_BY_BOSS[boss], SIDE_BY_BOSS[arena])
         # Loot follows the place.
         writes.append((SIDE_BY_BOSS[boss].group + 0x32, struct.pack("<H", SIDE_BY_BOSS[place].item_level)))
     return writes

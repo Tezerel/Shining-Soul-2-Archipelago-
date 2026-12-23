@@ -44,8 +44,9 @@ logic = importlib.import_module("ss2world.client_logic")
 rules = importlib.import_module("ss2world.rules")
 enemy_shuffle = importlib.import_module("ss2world.enemy_shuffle")
 side_bosses = importlib.import_module("ss2world.side_boss_shuffle")
+room_data = importlib.import_module("ss2world.data.rooms")
 
-PACK_VERSION = "0.3.1"
+PACK_VERSION = "0.3.2"
 
 # Where each area sits on the map art (ss2 map.png, 1344x896): (x, y) of
 # its landmark. The art isn't the real game map; the user assigned each
@@ -171,10 +172,23 @@ def movable_checks():
            for q in dungeons.SIDE_QUESTS if q.group == "zavi_card_quest"]
     for name, region in dungeons.REPEAT_BOSS_LOCATIONS:
         out.append((name, name, region, boss_areas | {region}))
+    # The room shuffle: chests in rooms that move can be in any of the ten main dungeons.
+    main = set(room_data.NAMES.values())
+    chests = {name: room_data.NAMES[slot[0]] for slot, room in room_data.ROOMS.items()
+              if room.kind in ("room", "pair") for name in room.checks}
+    out += [(name, name, home, main) for name, home in chests.items()]
     return out + [(key, ADV + loc, ADV + home, {ADV + a for a in areas}) for key, loc, home, areas in out]
 
 
 MOVABLE = movable_checks()
+HOMES = {loc_name: home for _key, loc_name, home, _areas in MOVABLE}
+
+
+def section_in(loc_name, home, region):
+    """The section's name in a dungeon: a room's chests say where the room is from
+    when it isn't that dungeon."""
+    sec = section_for(loc_name, home)
+    return f"{base(home)} {sec}" if region != home and re.match(r"Area \d+$", sec) else sec
 
 
 def build_locations_and_mapping():
@@ -185,7 +199,7 @@ def build_locations_and_mapping():
         sec = section_for(loc.name, loc.dungeon)
         # A movable check has a section in every dungeon it can be in; $here shows the right one.
         for d in sorted(moves.get(loc.name, {loc.dungeon})):
-            by_dungeon.setdefault(d, {}).setdefault(sec, []).append(loc.name)
+            by_dungeon.setdefault(d, {}).setdefault(section_in(loc.name, loc.dungeon, d), []).append(loc.name)
         mapping[ids.LOCATION_NAME_TO_ID[loc.name]] = f"@{display(loc.dungeon)}/{sec}"
     out = []
     for region in REGIONS:
@@ -195,7 +209,8 @@ def build_locations_and_mapping():
         adv = region.startswith(ADV)
         mode = "|a" if adv else ""
         sections = []
-        for sec, names in secs.items():
+        # Sections of its own first, then the ones that are only there with a shuffle.
+        for sec, names in sorted(secs.items(), key=lambda kv: HOMES.get(kv[1][0], region) != region):
             s = {"name": sec, "item_count": len(names)}
             m = re.match(r"Rank (\d+)$", sec)
             if base(region) == "Royal Colosseum" and m:
@@ -226,12 +241,13 @@ def lua_data(mapping):
         L.append(f"    [{loc_id}] = {lua_str(code)},")
     L.append("}")
     L.append("")
-    L.append("-- Checks whose dungeon depends on the seed: key in slot_data.quest_regions, usual dungeon, section.")
+    L.append("-- Checks whose dungeon depends on the seed: key in slot_data.quest_regions, usual dungeon,")
+    L.append("-- section there, section in another dungeon.")
     L.append("-- adv: Advanced mode's copy (its regions are the same dungeons with ADV_SLUG in front).")
     L.append("MOVABLE = {")
     for key, loc_name, home, _areas in MOVABLE:
         L.append(f"    [{ids.LOCATION_NAME_TO_ID[loc_name]}] = {{key = {lua_str(key)}, home = {lua_str(slug(home))}, "
-                 f"section = {lua_str(section_for(loc_name, home))}, adv = {str(home.startswith(ADV)).lower()}}},")
+                 f"section = {lua_str(section_for(loc_name, home))}, away = {lua_str(section_in(loc_name, home, None))}, adv = {str(home.startswith(ADV)).lower()}}},")
     L.append("}")
     L.append(f"ADV_SLUG = {lua_str(slug(ADV) + '_')}")
     L.append("ZAVI = {" + ", ".join(str(ids.LOCATION_NAME_TO_ID["Quest - " + n]) for n in ZAVI) + "}  -- the card quest's steps in order")

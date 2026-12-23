@@ -19,6 +19,7 @@ import struct
 from functools import lru_cache
 
 from .data.monster_stats import MONSTER_STATS
+from .data.rooms import EXTRA_STATS
 from .data.scaling_hook import (
     BOSS_HOOK_WRITES, ENTRY_SIZE, GROUPS_START, HOOK_WRITES, MAX_SPELLS, TABLE_OFFSET, TABLE_SIZE,
 )
@@ -64,9 +65,13 @@ def typical_stats(advanced: int) -> dict[int, list[float]]:
     return curves
 
 
+def _record(monster: int):
+    return MONSTER_STATS.get(monster) or EXTRA_STATS[monster]
+
+
 def scale_stats(monster: int, level: int, advanced: int = 0) -> tuple[int, ...]:
     """The monster's (ATK, DEX, INT, VIT, DEF, LV) converted to `level`."""
-    own = MONSTER_STATS[monster][advanced][0]
+    own = _record(monster)[advanced][0]
     curves = typical_stats(advanced)
     out = [0] * 6
     for stat, (low, high) in CLAMP.items():
@@ -85,17 +90,17 @@ def _spell_tier(normal_level: int) -> int:
 def scale_spells(monster: int, normal_level: int, advanced: int = 0) -> tuple[tuple[int, int], ...]:
     """(attack-list offset, new attack id) of each spell, shifted within its
     own 7 levels. Both modes shift by the Normal-mode difference."""
-    stats, _ = MONSTER_STATS[monster][0]
+    stats, _ = _record(monster)[0]
     shift = _spell_tier(normal_level) - _spell_tier(stats[LV])
     out = []
-    for offset, attack in MONSTER_STATS[monster][advanced][1]:
+    for offset, attack in _record(monster)[advanced][1]:
         spell, level = divmod(attack - SPELL_BASE, SPELL_LEVELS)
         out.append((offset, SPELL_BASE + spell * SPELL_LEVELS + min(max(level + shift, 0), SPELL_LEVELS - 1)))
     return tuple(out)
 
 
 def vanilla_level(monster: int, advanced: int = 0) -> int:
-    return MONSTER_STATS[monster][advanced][0][LV]
+    return _record(monster)[advanced][0][LV]
 
 
 def raw_entry(modes) -> bytes:
@@ -104,15 +109,19 @@ def raw_entry(modes) -> bytes:
                     for stats, spells in modes)
 
 
-def _entry(monster: int, resident: int) -> bytes:
-    return raw_entry([(scale_stats(monster, vanilla_level(resident, advanced), advanced),
-                       scale_spells(monster, vanilla_level(resident), advanced)) for advanced in (0, 1)])
+def _entry(monster: int, levels: tuple[int, int]) -> bytes:
+    """levels: the spot's, for Normal and Advanced."""
+    return raw_entry([(scale_stats(monster, levels[advanced], advanced),
+                       scale_spells(monster, levels[0], advanced)) for advanced in (0, 1)])
 
 
-def build_scaling_data(changes: dict[int, int], side_bosses: dict[tuple[int, int], bytes] | None = None) -> bytes:
+def build_scaling_data(changes: dict[int, int], side_bosses: dict[tuple[int, int], bytes] | None = None,
+                       spot_levels: dict[int, tuple[int, int]] | None = None) -> bytes:
     """The table and entries for a shuffle (enemy_shuffle.plan_shuffle):
     every moved monster takes the level of the one it replaces. side_bosses:
-    ready-made entries per (group, member), from side_boss_shuffle.py."""
+    ready-made entries per (group, member), from side_boss_shuffle.py. spot_levels:
+    the levels of spots in rooms that the room shuffle moved (room_shuffle.py)."""
+    spot_levels = spot_levels or {}
     table = bytearray(TABLE_SIZE)
     entries: list[bytes] = []
     numbers: dict[bytes, int] = {}
@@ -125,20 +134,22 @@ def build_scaling_data(changes: dict[int, int], side_bosses: dict[tuple[int, int
 
     for group, _dungeon, _area, members in SPAWN_GROUPS:
         for offset, word in members:
-            if offset not in changes:
+            if offset not in changes and offset not in spot_levels:
                 continue
-            monster, resident = (changes[offset] & 0xFFF) - 1, (word & 0xFFF) - 1
-            if all(vanilla_level(monster, a) == vanilla_level(resident, a) for a in (0, 1)):
+            monster, resident = (changes.get(offset, word) & 0xFFF) - 1, (word & 0xFFF) - 1
+            levels = spot_levels.get(offset) or tuple(vanilla_level(resident, a) for a in (0, 1))
+            if all(vanilla_level(monster, a) == levels[a] for a in (0, 1)):
                 continue   # already at home at this level
-            use(group, (offset - group - 8) // 8, _entry(monster, resident))
+            use(group, (offset - group - 8) // 8, _entry(monster, levels))
     for (group, member), entry in (side_bosses or {}).items():
         use(group, member, entry)
     assert len(entries) < 0x10000 and all(len(e) == ENTRY_SIZE for e in entries)
     return bytes(table) + b"".join(entries)
 
 
-def rom_writes(changes: dict[int, int], side_bosses: dict[tuple[int, int], bytes] | None = None) -> list[tuple[int, bytes]]:
+def rom_writes(changes: dict[int, int], side_bosses: dict[tuple[int, int], bytes] | None = None,
+               spot_levels: dict[int, tuple[int, int]] | None = None) -> list[tuple[int, bytes]]:
     """Every ROM write the scaling needs: the hook, and the data appended
     after the 16 MB ROM. Boss-type spawns have their own routine, hooked only
     when a side boss needs it."""
-    return [*HOOK_WRITES, *(BOSS_HOOK_WRITES if side_bosses else ()), (TABLE_OFFSET, build_scaling_data(changes, side_bosses))]
+    return [*HOOK_WRITES, *(BOSS_HOOK_WRITES if side_bosses else ()), (TABLE_OFFSET, build_scaling_data(changes, side_bosses, spot_levels))]

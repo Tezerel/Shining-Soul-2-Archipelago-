@@ -84,8 +84,8 @@ class SkillFixes(DefaultOnToggle):
     level to dodge a melee hit).
 
     Needs a patched ROM: the seed comes with a .apss2 patch to open with the
-    Archipelago Launcher. With this, Enemy Shuffle and Boss Shuffle all off, no
-    patch is needed, and the two skills stay out of the pool.
+    Archipelago Launcher. With this and all three shuffles off, no patch
+    is needed, and the two skills stay out of the pool.
 
     The fixes are by RandomNelly; the original Counter fix is by 聆听红蓝."""
     display_name = "Skill Fixes"
@@ -219,6 +219,25 @@ class BossScaling(DefaultOnToggle):
     display_name = "Boss Scaling"
 
 
+class RoomShuffle(Toggle):
+    """Shuffle the rooms of the ten main dungeons (needs a patched ROM: the seed
+    comes with a .apss2 patch). Works with or without Enemy Shuffle and Boss
+    Shuffle.
+
+    Every dungeon keeps its first room, its number of rooms and its number of
+    chest checks; the rooms in between come from all ten dungeons. Monsters are
+    always scaled to the dungeon their room is in now, and drop what is usual
+    there. A chest keeps its name: "Chaos Castle Area 3 - Bronze Chest 1" can be
+    in Goblin Fort. The tracker shows each chest in the dungeon it is in.
+
+    Mini bosses and final bosses are fought in another mini boss's or final
+    boss's arena, at the usual place in the dungeon. Kraken, Dark Angel and the
+    Holy Guardian of Fire keep their own arena. Rooms with a quest or a story
+    scene stay where they are, and side areas are not part of this."""
+    display_name = "Room Shuffle"
+    default = False
+
+
 class Goal(Choice):
     """What you have to do to win.
 
@@ -300,6 +319,7 @@ class ShiningSoul2Options(PerGameCommonOptions):
     enemy_scaling: EnemyScaling
     boss_shuffle: BossShuffle
     boss_scaling: BossScaling
+    room_shuffle: RoomShuffle
     death_link: ShiningSoul2DeathLink
     goal: Goal
     trap_percentage: TrapPercentage

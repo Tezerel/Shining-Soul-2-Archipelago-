@@ -2,8 +2,8 @@
 Per-seed ROM patch (.apss2). Only written when a ROM change is needed:
 the skill fixes (data/skill_fixes.py, on by default), the enemy shuffle
 (enemy_shuffle.py) and the scaling that goes with it (enemy_scaling.py, which
-makes the ROM about 100 KB larger than 16 MB), and the boss shuffle
-(boss_shuffle.py). Seeds with all of them off
+makes the ROM about 100 KB larger than 16 MB), the boss shuffle
+(boss_shuffle.py) and the room shuffle (room_shuffle.py). Seeds with all of them off
 stay patch-free and run on the unmodified ROM.
 
 The patch is a list of AP tokens (byte writes) applied to the player's own
@@ -23,6 +23,7 @@ from .data.skill_fixes import SKILL_FIX_WRITES
 from .boss_shuffle import boss_rom_writes
 from .side_boss_shuffle import side_rom_writes, side_scaling_entries, side_scaling_writes
 from .enemy_scaling import rom_writes
+from .room_shuffle import room_rom_writes, visual_rows
 
 if TYPE_CHECKING:
     from . import ShiningSoul2World
@@ -66,21 +67,32 @@ def write_patch(world: "ShiningSoul2World", path: str) -> None:
     if world.options.skill_fixes:
         for offset, data in SKILL_FIX_WRITES:
             patch.write_token(APTokenTypes.WRITE, offset, data)
-    if world.enemy_changes or world.boss_placement or world.side_placement:
+    if world.enemy_changes or world.boss_placement or world.side_placement or world.rooms:
         for offset, data in SHADOW_FIX_WRITES:
             patch.write_token(APTokenTypes.WRITE, offset, data)
     for offset, value in sorted(world.enemy_changes.items()):
         patch.write_token(APTokenTypes.WRITE, offset, struct.pack("<H", value))
-    scaled_enemies = world.enemy_changes if world.options.enemy_scaling else {}
+    scaled_enemies = world.enemy_changes if world.scale_enemies() else {}
     scaled_bosses = side_scaling_entries(world.side_placement) if world.options.boss_scaling else {}
     if world.options.boss_scaling:
         for offset, data in side_scaling_writes(world.side_placement):
             patch.write_token(APTokenTypes.WRITE, offset, data)
-    if scaled_enemies or scaled_bosses:
-        for offset, data in rom_writes(scaled_enemies, scaled_bosses):
+    table_at = None
+    if scaled_enemies or scaled_bosses or world.rooms:
+        for offset, data in rom_writes(scaled_enemies, scaled_bosses, world.spot_levels):
             patch.write_token(APTokenTypes.WRITE, offset, data)
-    for offset, data in (boss_rom_writes(world.boss_placement, bool(world.options.boss_scaling))
-                         + side_rom_writes(world.side_placement)):
+            # Right behind the scaling table, the last thing in the ROM: a longer table of
+            # moved rooms. (A write past the end of the ROM has to start exactly at its end.)
+            table_at = offset + len(data)
+    bosses, side_bosses = world.boss_placement, world.side_placement
+    if world.rooms:   # without the boss shuffle: every boss at home, but in another arena
+        bosses = bosses or world.bosses_at_home()
+        side_bosses = side_bosses or {place: place for place in world.mid_arenas}
+        for offset, data in room_rom_writes(world.rooms, world.mid_arenas):
+            patch.write_token(APTokenTypes.WRITE, offset, data)
+    for offset, data in (boss_rom_writes(bosses, bool(world.options.boss_scaling), world.final_arenas or None,
+                                         visual_rows(world.rooms, world.mid_arenas), table_at)
+                         + side_rom_writes(side_bosses, world.mid_arenas)):
         patch.write_token(APTokenTypes.WRITE, offset, data)
     patch.write_file("token_data.bin", patch.get_token_binary())
     patch.write(path)

@@ -33,6 +33,8 @@ from .data.spheres import DUNGEON_TO_SPHERE
 from .boss_shuffle import OWN_ROOM, ROOM_BY_DUNGEON, plan_arenas, plan_boss_shuffle
 from .side_boss_shuffle import SIDE_BY_BOSS, plan_side_bosses
 from .enemy_shuffle import plan_shuffle, species_placement
+from .room_shuffle import (check_regions, dungeon_now, moved, plan_final_arenas, plan_mid_arenas, plan_rooms,
+                           spoiler_lines, spot_levels)
 from .rom import ShiningSoul2Settings, write_patch, PATCH_SUFFIX
 from .data.spheres import (SPHERES, ADVANCED_SPHERES, ADV_PREFIX, SHORT_GOAL_COLOSSEUM_RANKS, SHORT_GOAL_DUNGEONS,
                            fill_group_for_dungeon, unlock_item_target_sphere)
@@ -132,15 +134,28 @@ class ShiningSoul2World(World):
                     logging.warning(f"Shining Soul 2 ({self.player_name}): {name} is turned off, "
                                     f"because Enemy Shuffle is a randomizer.")
                     getattr(self.options, name).value = 0
+        # {slot: room} of the room shuffle, empty when off (room_shuffle.py). Before the
+        # enemy shuffle: a spot's level depends on where its room is.
+        self.rooms = plan_rooms(self.random) if self.options.room_shuffle else {}
         self.plan_enemy_shuffle()
         # {dungeon: home dungeon of its final boss}, empty when off. No logic
         # changes: a dungeon's boss checks stay with the dungeon.
         self.boss_placement = plan_boss_shuffle(self.random) if self.options.boss_shuffle else {}
         # {original boss of the place: boss there now}, the same for mid and side bosses.
         self.side_placement = plan_side_bosses(self.random) if self.options.boss_shuffle else {}
+        # Which arena a mini boss or final boss is fought in: the room shuffle deals
+        # those out too, each kind among its own. Empty: the boss shuffle's usual arenas.
+        self.mid_arenas, self.final_arenas = {}, {}
+        if self.rooms:
+            self.mid_arenas = plan_mid_arenas(self.random, dragon=bool(self.options.boss_shuffle))
+            self.final_arenas = plan_final_arenas(self.random, self.bosses_at_home() | self.boss_placement)
         for place, boss in self.side_placement.items():
             if boss == "Captain Robert":   # beating him twice is a check: it follows him
                 self.quest_regions[REPEAT_BOSS_LOCATIONS[0][0]] = SIDE_BY_BOSS[place].dungeon
+
+    @staticmethod
+    def bosses_at_home() -> dict[str, str]:
+        return {dungeon: dungeon for dungeon in ROOM_BY_DUNGEON}
 
     def short_goal(self) -> bool:
         return self.options.goal == "wizari"
@@ -345,18 +360,20 @@ class ShiningSoul2World(World):
         return APItemClassification.filler
 
     def plan_enemy_shuffle(self) -> None:
-        """Decide the enemy shuffle (enemy_shuffle.py) and where the card
-        quests' monsters now live: each Zavi step moves to the earliest-sphere
+        """Decide the enemy shuffle (enemy_shuffle.py) and where, with that and
+        the room shuffle, the card quests' monsters now live: each Zavi step moves to the earliest-sphere
         dungeon its monster spawns in, and Collect All Monster Cards needs one
         area per species."""
         mode = {2: "shuffle", 3: "randomizer", 4: "group"}.get(self.options.enemy_shuffle.value)
-        self.enemy_changes = plan_shuffle(mode, self.random, bool(self.options.enemy_scaling)) if mode else {}
-        self.quest_regions = {}
+        # With the room shuffle monsters are always scaled: a late room can come early.
+        self.spot_levels = spot_levels(self.rooms)
+        self.enemy_changes = plan_shuffle(mode, self.random, self.scale_enemies(), self.spot_levels) if mode else {}
+        self.quest_regions = check_regions(self.rooms)   # chests in rooms that are in another dungeon now
         self.card_areas = None
         self.zavi_areas = None
-        if not mode:
+        if not mode and not self.rooms:
             return
-        where = species_placement(self.enemy_changes)
+        where = species_placement(self.enemy_changes, dungeon_now(self.rooms))
         order = {d.name: i for i, d in enumerate(DUNGEONS)}
 
         def rank(a):
@@ -383,6 +400,9 @@ class ShiningSoul2World(World):
             self.zavi_areas[quest.name] = areas
             prev = region
         self.card_areas = [sorted(a) for a in where.values() if a]
+
+    def scale_enemies(self) -> bool:
+        return bool(self.options.enemy_scaling or self.rooms)
 
     def bugged_skill_in_pool(self) -> bool:
         """Whether the chosen class's bugged skill (Warrior Counter, Brawler
@@ -427,10 +447,13 @@ class ShiningSoul2World(World):
             "colosseum_ranks": bool(self.options.include_colosseum_locations),
             "skill_fixes": bool(self.options.skill_fixes),
             "enemy_shuffle": self.options.enemy_shuffle.value,
-            "enemy_scaling": bool(self.options.enemy_scaling and self.enemy_changes),
+            "enemy_scaling": bool(self.scale_enemies() and (self.enemy_changes or self.rooms)),
             # {dungeon: its final boss now}, empty when the shuffle is off.
             "boss_placement": {d: ROOM_BY_DUNGEON[home].boss for d, home in self.boss_placement.items()},
-            "boss_arenas": plan_arenas(self.boss_placement),
+            "boss_arenas": self.final_arenas or plan_arenas(self.boss_placement),
+            # [location, room, home location, home room] of every ordinary room that moved, from 1.
+            # The client names chests by a room's home.
+            "rooms": [[*slot, *room] for slot, room in moved(self.rooms).items()],
             # {original boss: [its dungeon, boss there now]} for mid-dungeon and side-area bosses.
             "side_boss_placement": {place: [SIDE_BY_BOSS[place].dungeon, boss]
                                     for place, boss in self.side_placement.items()},
@@ -450,20 +473,23 @@ class ShiningSoul2World(World):
     def write_spoiler(self, spoiler_handle: typing.TextIO) -> None:
         if self.boss_placement:
             spoiler_handle.write(f"\n\nFinal bosses ({self.player_name}):\n\n")
-            arenas = plan_arenas(self.boss_placement)
+            arenas = self.final_arenas or plan_arenas(self.boss_placement)
             for dungeon, home in self.boss_placement.items():
                 where = "" if arenas[dungeon] == dungeon else f" (arena: {arenas[dungeon]})"
                 spoiler_handle.write(f"{dungeon}: {ROOM_BY_DUNGEON[home].boss}{where}\n")
-            pushed_out = [d for d, arena in arenas.items() if arena in OWN_ROOM and d != arena]
+            pushed_out = [] if self.rooms else [d for d, arena in arenas.items() if arena in OWN_ROOM and d != arena]
             if pushed_out:
                 spoiler_handle.write(f"Usual arena not used by its own dungeon: {', '.join(pushed_out)}\n")
             spoiler_handle.write(f"\nMid-dungeon and side-area bosses ({self.player_name}):\n\n")
             for place, boss in self.side_placement.items():
                 spoiler_handle.write(f"{SIDE_BY_BOSS[place].dungeon}, instead of {place}: {boss}\n")
+        if self.rooms:
+            spoiler_handle.write(f"\n\nRooms ({self.player_name}):\n\n")
+            spoiler_handle.write("\n".join(spoiler_lines(self.rooms, self.mid_arenas, self.final_arenas)) + "\n")
 
     def generate_output(self, output_directory: str) -> None:
-        """Only seeds that change the ROM (skill fixes, enemy or boss shuffle) get a .apss2."""
-        if not (self.enemy_changes or self.boss_placement or self.options.skill_fixes):
+        """Only seeds that change the ROM (skill fixes, enemy, boss or room shuffle) get a .apss2."""
+        if not (self.enemy_changes or self.boss_placement or self.rooms or self.options.skill_fixes):
             return
         import os
         path = os.path.join(output_directory, f"{self.multiworld.get_out_file_name_base(self.player)}{PATCH_SUFFIX}")

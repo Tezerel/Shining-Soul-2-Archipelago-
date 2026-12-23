@@ -9,8 +9,7 @@ end
 
 -- The section of a location ID; a movable check's is in the dungeon this seed put it in.
 local function section_of(id)
-    local m = MOVABLE[id]
-    if m then return section("@" .. DUNGEONS[PLACE[id]].pin .. "/" .. m.section) end
+    if MOVABLE[id] then return section(place_code(id)) end
     return LOCATION_MAPPING[id] and section(LOCATION_MAPPING[id])
 end
 

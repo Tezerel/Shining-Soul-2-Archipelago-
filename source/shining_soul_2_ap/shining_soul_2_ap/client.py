@@ -458,6 +458,7 @@ class ShiningSoul2Client(BizHawkClient):
         self.messages.add(f"{trap}!")
 
     def _notice_checks(self, ctx: "BizHawkClientContext", mem: L.Mem) -> None:
+        self.check_state.rooms = L.room_homes(ctx.slot_data.get("rooms"))
         self.check_state.robert_room = L.robert_room(ctx.slot_data.get("side_boss_placement"))
         self.seen.update(L.chest_checks(mem, self.check_state) + L.room_checks(mem, self.check_state)
                          + L.boss_checks(mem) + L.quest_checks(mem) + L.colosseum_checks(mem))

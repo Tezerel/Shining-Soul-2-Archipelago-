@@ -125,11 +125,18 @@ def _eligible_members(dungeon: str, area: int, members) -> list[tuple[int, int]]
     return [(off, word) for off, word in members if not word & SCRIPTED_FLAG or off in MOVABLE_KEY_SPOTS]
 
 
-def _move_casters_off_low_spots(members, species: list[int], rng: random.Random) -> None:
+def _spot_level(member, levels) -> int:
+    """The level fought at on a spot: the original monster's, unless the room shuffle
+    (room_shuffle.spot_levels) moved the room to another dungeon."""
+    off, word = member
+    return levels[off][0] if off in levels else MONSTER_STATS[monster_id(word)][0][0][5]
+
+
+def _move_casters_off_low_spots(members, species: list[int], rng: random.Random, levels) -> None:
     """Swap every caster on a low-level spot with a random non-caster on a
     higher one (in place). Always possible: the original layout obeys this."""
     def low(k):
-        return MONSTER_STATS[monster_id(members[k][1])][0][0][5] < MIN_CASTER_SPOT_LEVEL
+        return _spot_level(members[k], levels) < MIN_CASTER_SPOT_LEVEL
 
     def caster(k):
         return species[k] - 1 in CASTER_IDS
@@ -139,28 +146,28 @@ def _move_casters_off_low_spots(members, species: list[int], rng: random.Random)
         species[k], species[other] = species[other], species[k]
 
 
-def _low_spots(members) -> list[bool]:
-    return [MONSTER_STATS[monster_id(word)][0][0][5] < MIN_CASTER_SPOT_LEVEL for _off, word in members]
+def _low_spots(members, levels) -> list[bool]:
+    return [_spot_level(member, levels) < MIN_CASTER_SPOT_LEVEL for member in members]
 
 
 def _is_caster(sp: int) -> bool:
     return sp - 1 in CASTER_IDS
 
 
-def _randomize(members, rng: random.Random, casters_off_low: bool) -> list[int]:
+def _randomize(members, rng: random.Random, casters_off_low: bool, levels) -> list[int]:
     """A random species of the pool for every spot. A kind can vanish: the
     card quests are off in this mode (__init__.generate_early)."""
     kinds = sorted({word & 0x0FFF for _off, word in members})
     safe = [kind for kind in kinds if not _is_caster(kind)]
-    low = _low_spots(members) if casters_off_low else [False] * len(members)
+    low = _low_spots(members, levels) if casters_off_low else [False] * len(members)
     return [rng.choice(safe if low[k] else kinds) for k in range(len(members))]
 
 
-def _group_map(members, rng: random.Random, casters_off_low: bool) -> list[int]:
+def _group_map(members, rng: random.Random, casters_off_low: bool, levels) -> list[int]:
     """One-to-one swap of species: every spot of a species gets the same new
     one. A species standing on any low spot only maps to a non-caster."""
     kinds = sorted({word & 0x0FFF for _off, word in members})
-    low = _low_spots(members) if casters_off_low else [False] * len(members)
+    low = _low_spots(members, levels) if casters_off_low else [False] * len(members)
     on_low = sorted({members[k][1] & 0x0FFF for k in range(len(members)) if low[k]})
     targets = set(kinds)
     mapping = {}
@@ -173,10 +180,12 @@ def _group_map(members, rng: random.Random, casters_off_low: bool) -> list[int]:
     return [mapping[word & 0x0FFF] for _off, word in members]
 
 
-def plan_shuffle(mode: str, rng: random.Random, scaling: bool = False) -> dict[int, int]:
+def plan_shuffle(mode: str, rng: random.Random, scaling: bool = False,
+                 levels: dict[int, tuple[int, int]] | None = None) -> dict[int, int]:
     """{ROM offset of a member's species u16: new u16} for every member that
     changes, for mode "shuffle", "randomizer" or "group". Each slot keeps its
-    own flag bits (0xF000); only the species changes."""
+    own flag bits (0xF000); only the species changes. levels: room_shuffle.spot_levels."""
+    levels = levels or {}
     pools: dict[bool, list[tuple[int, int]]] = defaultdict(list)
     for _goff, dungeon, area, members in SPAWN_GROUPS:
         for off, word in _eligible_members(dungeon, area, members):
@@ -185,14 +194,14 @@ def plan_shuffle(mode: str, rng: random.Random, scaling: bool = False) -> dict[i
     for large, members in sorted(pools.items()):
         casters_off_low = scaling and not large
         if mode == "randomizer":
-            species = _randomize(members, rng, casters_off_low)
+            species = _randomize(members, rng, casters_off_low, levels)
         elif mode == "group":
-            species = _group_map(members, rng, casters_off_low)
+            species = _group_map(members, rng, casters_off_low, levels)
         else:
             species = [word & 0x0FFF for _off, word in members]
             rng.shuffle(species)
             if casters_off_low:
-                _move_casters_off_low_spots(members, species, rng)
+                _move_casters_off_low_spots(members, species, rng, levels)
         for (off, word), sp in zip(members, species):
             new = (word & 0xF000) | sp
             if new != word:
@@ -200,15 +209,16 @@ def plan_shuffle(mode: str, rng: random.Random, scaling: bool = False) -> dict[i
     return changes
 
 
-def species_placement(changes: dict[int, int]) -> dict[int, set[str]]:
+def species_placement(changes: dict[int, int], room_dungeon: dict[tuple[str, int], str] | None = None) -> dict[int, set[str]]:
     """Monster id -> dungeons it spawns in after the shuffle (Colosseum
-    excluded). Only monsters with a bestiary entry, i.e. with a card."""
+    excluded). Only monsters with a bestiary entry, i.e. with a card.
+    room_dungeon: where the room shuffle put rooms (room_shuffle.dungeon_now)."""
     where: dict[int, set[str]] = defaultdict(set)
-    for _goff, dungeon, _area, members in SPAWN_GROUPS:
+    for _goff, dungeon, area, members in SPAWN_GROUPS:
         if dungeon in UNSHUFFLED_AREAS:
             continue
         for off, word in members:
             mid = monster_id(changes.get(off, word))
             if mid in BESTIARY_IDS:
-                where[mid].add(dungeon)
+                where[mid].add((room_dungeon or {}).get((dungeon, area), dungeon))
     return where

@@ -107,7 +107,8 @@ def build_locations(include_chests: bool, include_bosses: bool,
     (data.dungeons.OPTIONAL_QUEST_GROUPS); None = all of them (the ID
     tables, tests and the tracker want the full set). quest_regions:
     {quest name: region} overrides (the enemy shuffle moves card quests, the
-    boss shuffle moves Captain Robert and his "Defeat Robert Again")."""
+    boss shuffle moves Captain Robert and his "Defeat Robert Again"), and
+    {chest location: region} for the rooms the room shuffle moved."""
     locations = []
 
     for dungeon in DUNGEONS:
@@ -116,7 +117,7 @@ def build_locations(include_chests: bool, include_bosses: bool,
 
         if include_chests and dungeon.chests_by_area:
             for name in chest_location_names(dungeon):
-                locations.append(LocationDef(name, dungeon.name))
+                locations.append(LocationDef(name, (quest_regions or {}).get(name, dungeon.name)))
 
         if include_bosses and dungeon.bosses:
             for name in boss_location_names(dungeon):

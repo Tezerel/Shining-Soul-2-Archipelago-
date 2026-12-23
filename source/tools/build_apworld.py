@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 NAME = "shining_soul_2_ap"
 SOURCE = ROOT / NAME / NAME
 OUT = ROOT / "dist" / f"{NAME}.apworld"
-VERSION = "0.1.9"
+VERSION = "0.1.10"
 GAME = "Shining Soul 2"
 
 

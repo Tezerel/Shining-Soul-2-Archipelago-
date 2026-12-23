@@ -127,16 +127,23 @@ def room_number(room: BossRoom) -> tuple[int, int]:
     return location, rest // 4
 
 
-def visual_writes(arenas: dict[str, str]) -> list[tuple[int, bytes]]:
-    """The background/music fix (see tools/build_boss_visual_hook.py)."""
-    table = bytearray()
+def visual_writes(arenas: dict[str, str], rows=(), table_at: int | None = None) -> list[tuple[int, bytes]]:
+    """The background/music fix (see tools/build_boss_visual_hook.py). rows: more
+    (location, area, home location, home area), from room_shuffle.py. table_at: ROM
+    offset for the table when it doesn't fit in its usual place."""
+    table = bytearray(b"".join(map(bytes, rows)))
     for dungeon, arena in arenas.items():
         if dungeon != arena:
             (location, area), home = room_number(ROOM_BY_DUNGEON[dungeon]), room_number(ROOM_BY_DUNGEON[arena])
             table += bytes((location, area, *home))
             if arena == "Demons' Tower":
                 table += bytes((location, area + 1, home[0], home[1] + 1))
-    assert len(table) <= 4 * MAX_ROOMS
+    if len(table) > 4 * MAX_ROOMS:
+        assert table_at is not None
+        # The hook's code ends with three constants; the first is the table's address.
+        *hooks, (at, code) = VISUAL_WRITES
+        code = code[:-12] + struct.pack("<I", 0x08000000 + table_at) + code[-8:]
+        return [*hooks, (at, code), (table_at, bytes(table) + b"\0")]
     return [*VISUAL_WRITES, (VISUAL_TABLE, bytes(table) + b"\0")] if table else []
 
 
@@ -182,11 +189,12 @@ def room_writes(dungeon: str, home: str, arena: str) -> list[tuple[int, bytes]]:
 
 
 def boss_rom_writes(placement: dict[str, str], scaling: bool,
-                    arenas: dict[str, str] | None = None) -> list[tuple[int, bytes]]:
+                    arenas: dict[str, str] | None = None, rows=(), table_at: int | None = None) -> list[tuple[int, bytes]]:
     """Every ROM write for a placement. Bosses that stay home change nothing.
-    (`arenas` is for tests; it is normally worked out from the placement.)"""
+    arenas: with the room shuffle; otherwise worked out from the placement.
+    rows, table_at: see visual_writes."""
     arenas = plan_arenas(placement) if arenas is None else arenas
-    writes = visual_writes(arenas)
+    writes = visual_writes(arenas, rows, table_at)
     for dungeon, home in placement.items():
         if dungeon == home == arenas[dungeon]:
             continue

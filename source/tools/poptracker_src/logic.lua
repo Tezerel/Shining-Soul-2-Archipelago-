@@ -95,6 +95,12 @@ function set_moves(slot_data)
 end
 set_moves(nil)
 
+-- A movable check's section in the dungeon this seed put it in.
+function place_code(id)
+    local m = MOVABLE[id]
+    return "@" .. DUNGEONS[PLACE[id]].pin .. "/" .. (PLACE[id] == m.home and m.section or m.away)
+end
+
 -- Visibility: is this movable check in this dungeon?
 function here(id, slug)
     id = tonumber(id)

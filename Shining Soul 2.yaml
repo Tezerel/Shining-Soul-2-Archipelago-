@@ -75,9 +75,10 @@ Shining Soul 2:
   klantol_times_quest: false           # 4 trades
   collect_all_monster_cards: false     # a huge grind
 
-  # --- Enemies and bosses ---
-  # The two shuffles need a patched ROM. The setup guide explains how to open the patch file.
+  # --- Enemies, bosses and rooms ---
+  # The three shuffles need a patched ROM. The setup guide explains how to open the patch file.
   enemy_shuffle: 'off'                 # 'off', shuffle, randomizer or group_randomizer
   enemy_scaling: true                  # fit moved monsters to the place they end up in
   boss_shuffle: false
   boss_scaling: true                   # the same for bosses
+  room_shuffle: false                  # mix the rooms of the ten main dungeons (always scaled)

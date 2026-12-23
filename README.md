@@ -51,12 +51,13 @@ one.**
 | Zavi Card Quest, Klantol Times Quest, Collect All Monster Cards | Extra checks that need rare monster drops | Off |
 | Enemy Shuffle | Moves monsters around the whole game, gives every spot a random monster, or swaps each kind of monster for another | Off |
 | Boss Shuffle | Moves the bosses around. Chaos stays at the end | Off |
+| Room Shuffle | Mixes the rooms of the ten main dungeons. Each keeps its length and its number of checks | Off |
 | Goal | Chaos, the much shorter Wizari, or Advanced Chaos (Normal, then Advanced mode) | Chaos |
 | Trap Percentage | How many filler items become [traps](docs/game_info.md#what-do-the-traps-do) | 0 |
 | Death Link | When you die, everyone else with it on dies too, and the other way around | Off |
 | On-Screen Messages | Shows what you find and receive on the game screen | On |
 
-Shuffled enemies and bosses are scaled to the place where they end up. The settings file explains every option,
+Shuffled enemies, bosses and rooms are scaled to the place where they end up. The settings file explains every option,
 including a few that aren't listed here.
 
 ## Tracker

@@ -179,6 +179,21 @@ Enemy Shuffle has three modes, all across the whole game:
 
 With either randomizer, the Zavi Card Quest and Collect All Monster Cards are turned off.
 
+## Can the rooms be shuffled?
+
+Yes, with Room Shuffle. It's off by default, needs a patched ROM too, and works with or without the other shuffles.
+
+- The rooms of the ten main dungeons are mixed, so Goblin Fort's second room can be from Chaos Castle. Side areas don't
+  change.
+- Each dungeon keeps its first room, its number of rooms and its number of chest checks.
+- Rooms with a quest or a story scene stay where they are. Princess Camille is still in Wizari's Palace.
+- Monsters, their drops and the chests fit the dungeon you are in, not the one the room is from. This is always on with
+  Room Shuffle, whatever Enemy Scaling says.
+- Mini bosses and final bosses are fought in another boss's arena, at the usual place in the dungeon. Without Boss
+  Shuffle it's still the dungeon's own boss. Kraken, Dark Angel and the Holy Guardian of Fire keep their own arena.
+- **A chest keeps its name wherever its room goes.** "Chaos Castle Area 3 - Bronze Chest 1" can be in Goblin Fort. The
+  tracker shows it in the dungeon where it is now, and the spoiler log lists every room.
+
 Large monsters (the dragons, the giants, the Titan and the Yeti King) only trade places with each other. The monsters
 you must beat to open a room's exit can be swapped too: the exit still opens once whatever stands in their place is
 beaten. Bosses and scripted fights stay as they are.

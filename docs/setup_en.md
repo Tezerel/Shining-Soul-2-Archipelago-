@@ -44,7 +44,7 @@ and which options change it.
 
 Which way depends on your options.
 
-**With Skill Fixes (on by default), Enemy Shuffle or Boss Shuffle, the zip file has a `.apss2` patch file for you:**
+**With Skill Fixes (on by default), Enemy Shuffle, Boss Shuffle or Room Shuffle, the zip file has a `.apss2` patch file for you:**
 
 1. Extract the `.apss2` file from the zip.
 2. In the Launcher, click **Open Patch** and pick it. The first time, Archipelago asks for your Shining Soul II ROM
@@ -123,7 +123,9 @@ Items, checks and what you can reach now update by themselves.
   for this seed, open the `.apss2` file with the Launcher and play the ROM it makes.
 - "Location Unlock: The Last Battle / Chaos' Domain" does nothing by itself. To reach Chaos, beat Chaos Castle and then
   talk to the bartender in the Klantol tavern, between the two parts of the bar.
-- Difficulty with Enemy Shuffle or Boss Shuffle on has had very little real play.
+- Difficulty with Enemy Shuffle, Boss Shuffle or Room Shuffle on has had very little real play.
+- Room Shuffle is new in 0.1.10. Every kind of room was tested automatically, but nobody has played a whole game with it yet.
+- With Room Shuffle, a closed exit shows the gate of the dungeon you are in, for example a wooden gate in a castle room.
 - With Boss Shuffle, the music may not match the boss. The tracker doesn't show which boss is where, but the spoiler
   log does.
 - Only BizHawk is supported, not flash carts or other emulators.

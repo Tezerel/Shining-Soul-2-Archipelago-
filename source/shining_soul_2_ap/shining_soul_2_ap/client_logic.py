@@ -793,6 +793,8 @@ class CheckState:
     stale: set[int] = field(default_factory=set)    # of those, the ones left over from the previous place
     last_room: tuple[int, int] | None = None   # like last_place, for room_checks
     robert_room: tuple[int, int] = ROBERT_HOME   # the boss shuffle can move him
+    # The room shuffle: {(location, room) as the game counts: the room that is there now}, from 1.
+    rooms: dict[tuple[int, int], tuple[int, int]] = field(default_factory=dict)
     robert_rematch: bool = False   # his dungeon was already completed on entering his room
     reported: set[str] = field(default_factory=set)
 
@@ -816,10 +818,11 @@ def chest_checks(mem: Mem, state: CheckState) -> list[str]:
     else:
         state.stale = opened & state.opened
     state.last_place, state.opened = place, opened
-    dungeon = DUNGEON_BY_LOCATION.get(place[0])
+    # A moved room's chests go by its home.
+    location, room = state.rooms.get((place[0], place[1] + 1), (place[0], place[1] + 1))
+    dungeon = DUNGEON_BY_LOCATION.get(location)
     if not stable or dungeon is None:
         return []
-    d = next((x for x in DUNGEONS if x.name == dungeon), None)
     names = []
     tier_counts: Counter = Counter()
     for k in range(OBJECT_SLOTS):
@@ -830,7 +833,7 @@ def chest_checks(mem: Mem, state: CheckState) -> list[str]:
         tier_counts[tier] += 1
         if k not in opened or k in state.stale:
             continue
-        names += chest_names(dungeon, place[1] + 1, tier, tier_counts[tier])
+        names += chest_names(dungeon, room, tier, tier_counts[tier])
     return mode_names(names, advanced(mem))
 
 
@@ -863,6 +866,11 @@ def robert_room(side_boss_placement: dict) -> tuple[int, int]:
         if boss == "Captain Robert" and place in SIDE_BY_BOSS:
             return SIDE_BY_BOSS[place].place
     return ROBERT_HOME
+
+
+def room_homes(rooms: list) -> dict[tuple[int, int], tuple[int, int]]:
+    """slot_data["rooms"] -> CheckState.rooms."""
+    return {(loc, room): (home, home_room) for loc, room, home, home_room in rooms or ()}
 
 
 def room_checks(mem: Mem, state: CheckState) -> list[str]:
