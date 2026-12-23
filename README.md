@@ -20,6 +20,7 @@ alone.
 |---|---|
 | `shining_soul_2_ap.apworld` | Adds the game to Archipelago. Everyone who plays this game needs it, and so does whoever generates the multiworld. |
 | `ss2_ap.zip` | Optional tracker pack for [PopTracker](https://github.com/black-sliver/PopTracker). |
+| `boss_tester.zip` | Optional [boss tester](docs/boss_tester.md): fight any boss at the randomizer's levels, without Archipelago. |
 | [`Shining Soul 2.yaml`](Shining%20Soul%202.yaml) | The settings file, with every option explained. |
 
 You also need your own copy of the USA version of Shining Soul II. **There is no ROM here, and we can't help you find
