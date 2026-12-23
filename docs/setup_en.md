@@ -44,19 +44,19 @@ and which options change it.
 
 Which way depends on your options.
 
-**Without Enemy Shuffle and Boss Shuffle (the default), there is no patch file:**
-
-1. Open your Shining Soul II ROM in BizHawk.
-2. In BizHawk, choose **Tools > Lua Console**, then **Script > Open Script**. Pick
-   `data/lua/connector_bizhawk_generic.lua` in your Archipelago folder. Leave the Lua Console open.
-3. In the Launcher, click **BizHawk Client**.
-
-**With Enemy Shuffle or Boss Shuffle, the zip file has a `.apss2` patch file for you:**
+**With Skill Fixes (on by default), Enemy Shuffle or Boss Shuffle, the zip file has a `.apss2` patch file for you:**
 
 1. Extract the `.apss2` file from the zip.
 2. In the Launcher, click **Open Patch** and pick it. The first time, Archipelago asks for your Shining Soul II ROM
    and for `EmuHawk.exe` in your BizHawk folder.
 3. It makes a new ROM next to the patch file, then opens BizHawk and the client. Your original ROM isn't changed.
+
+**With all three off, there is no patch file:**
+
+1. Open your Shining Soul II ROM in BizHawk.
+2. In BizHawk, choose **Tools > Lua Console**, then **Script > Open Script**. Pick
+   `data/lua/connector_bizhawk_generic.lua` in your Archipelago folder. Leave the Lua Console open.
+3. In the Launcher, click **BizHawk Client**.
 
 **Then, both ways:**
 
@@ -119,7 +119,8 @@ Items, checks and what you can reach now update by themselves.
 - Winning a Colosseum rank counts once you walk out of the arena at the bottom, not when the last monster falls.
 - The Colosseum's rank 8 reward can be the Dungeon Map, which opens the Forgotten Dungeon before you have its unlock
   item.
-- The Warrior's Counter and the Brawler's Evade have bugs in the original game, so they're left out by default.
+- The Warrior's Counter and the Brawler's Evade only work on the patched ROM. If the client says your ROM isn't patched
+  for this seed, open the `.apss2` file with the Launcher and play the ROM it makes.
 - "Location Unlock: The Last Battle / Chaos' Domain" does nothing by itself. To reach Chaos, beat Chaos Castle and then
   talk to the bartender in the Klantol tavern, between the two parts of the bar.
 - Difficulty with Enemy Shuffle or Boss Shuffle on has had very little real play.

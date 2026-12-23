@@ -93,9 +93,15 @@ Your main skill matters most, because the harder dungeons expect it to be at a c
 | Dark Wizard | Rod | Demon Breath, Dagger Dance | Venom, Darkness, Morph, Drain |
 | Ninja | Sword, Knife | Debris | |
 
-The Warrior's **Counter** and the Brawler's **Evade** don't work properly in the original game, so they aren't in the
-item pool. **Warrior Counter Skill In Pool** and **Brawler Evade Skill In Pool** put them in anyway. That doesn't repair
-them.
+The Warrior's **Counter** and the Brawler's **Evade** don't work in the original game. **Skill Fixes** (on by default)
+repairs them and puts them in the item pool:
+
+- **Counter:** hitting a monster just as it starts its own attack does more damage.
+- **Evade:** each level gives a 5% chance to dodge a melee hit. It doesn't help against spells and projectiles.
+
+The fixes are by [RandomNelly](https://github.com/RandomNelly/Shining-Soul-2-Mods), and the original Counter fix is by
+聆听红蓝. With Skill Fixes off, both skills stay out of the pool. **Warrior Counter Skill In Pool** and **Brawler Evade
+Skill In Pool** then put them in anyway, still broken.
 
 ## What happens when I get an item?
 

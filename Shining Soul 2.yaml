@@ -53,8 +53,11 @@ Shining Soul 2:
   # true = it can be any of your class's damaging spells, also the weaker ones.
   expanded_core_spells: false
 
-  # These two skills are broken in the original game, so they're left out.
-  # true = put the skill in the item pool anyway.
+  # Repairs the Warrior's Counter and the Brawler's Evade, which don't work in the
+  # original game, and puts them in the item pool. Your seed then comes with a patch file.
+  skill_fixes: true
+
+  # Only with skill_fixes: false. true = put the broken skill in the item pool anyway.
   warrior_counter_in_pool: false
   brawler_evade_in_pool: false
 

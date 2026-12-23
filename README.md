@@ -44,7 +44,7 @@ one.**
 | Starting Class / Class Randomization | Pick one of the 8 classes, or get a random one | Your pick |
 | Spell Primary Allowed | Your random starting skill can be a spell, not only a weapon skill | On |
 | Expanded Core Spells | It can also be one of the weaker spells | Off |
-| Warrior Counter / Brawler Evade Skill In Pool | Adds these two skills, which don't work properly in the original game | Off |
+| Skill Fixes | Repairs the Warrior's Counter and the Brawler's Evade, which don't work in the original game, and adds them to the pool | On |
 | EXP Farm | Fight for your levels, up to a limit that Level Up items raise | Off |
 | Include Boss Locations | Bosses count as checks | On |
 | Include Colosseum Locations | The 10 Royal Colosseum ranks count as checks | Off |
@@ -73,11 +73,19 @@ Look at the [known issues](docs/setup_en.md#known-issues) first. If it isn't the
 ## Credits
 
 - Made by Tezerel.
+- [RandomNelly](https://github.com/RandomNelly/Shining-Soul-2-Mods), for the Warrior Counter and Brawler Evade fixes.
+  The original Counter fix, for the Chinese version, is by 聆听红蓝. In this randomizer Evade gives 5% per level.
 - [Archipelago](https://github.com/ArchipelagoMW/Archipelago), [BizHawk](https://github.com/TASEmulators/BizHawk) and
   [PopTracker](https://github.com/black-sliver/PopTracker), which this runs on.
 - [RPGClassics' Shining Soul II shrine](https://tartarus.rpgclassics.com/ss2/), for its item codes, bestiary and
   walkthrough.
 - Alex_Ngo's side quest guide on GameFAQs.
+
+## License
+
+This project is free software under the [GNU General Public License, version 3](LICENSE). You may use, change and share
+it. If you share it or your own version of it, do that under the same license and with the source code. The source is in
+[`source`](source/README.md).
 
 This is a fan project. It isn't affiliated with or endorsed by Sega or the Archipelago team. Shining Soul II belongs to
 its owners.
